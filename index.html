@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7f6f">
+<title>选房工具 · 马銮湾保障房地铁社区二期</title>
+<style>
+/* ============ 基础 ============ */
+*{box-sizing:border-box}
+:root{
+  --bg:#f3f5f7; --card:#fff; --ink:#111a22; --ink2:#3d4b58; --muted:#7c8896;
+  --line:#e3e9ee; --line2:#eef2f5;
+  --accent:#0f7f6f; --accent-d:#0a6456; --accent-s:#e7f5f1; --accent-s2:#d3ece6;
+  --star:#d99b00; --star-s:#fff6dc;
+  --danger:#c0392b; --danger-s:#fdeeeb;
+  --radius:14px; --radius-s:10px;
+  --shadow:0 1px 2px rgba(16,32,48,.04), 0 10px 26px -14px rgba(16,32,48,.22);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.hide{display:none !important}
+
+/* ============ 顶栏（sticky，非 fixed） ============ */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:9px 20px; background:rgba(255,255,255,.9);
+  backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.logo{
+  width:34px; height:34px; border-radius:10px; flex:none;
+  background:linear-gradient(140deg,#12a08b,#0a6456); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:16px; letter-spacing:0;
+  box-shadow:0 4px 12px -4px rgba(15,127,111,.6);
+}
+.brand-text{min-width:0}
+.brand-text h1{font-size:16px; font-weight:700; letter-spacing:.2px; white-space:nowrap}
+.brand-text p{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.top-actions{display:flex; align-items:center; gap:8px; flex:none}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:34px; padding:0 13px; border-radius:9px; border:1px solid var(--line);
+  background:#fff; color:var(--ink2); font-size:13px; font-weight:500;
+  transition:.16s ease; white-space:nowrap;
+}
+.btn:hover{border-color:#cfd8df; color:var(--ink); background:#fbfcfd}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn.primary:hover{background:var(--accent-d); border-color:var(--accent-d)}
+.btn.ghost{background:transparent}
+.btn.small{height:28px; padding:0 10px; font-size:12px; border-radius:8px}
+.btn .cnt{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+  background:rgba(255,255,255,.24); font-size:11px; font-weight:600;
+}
+
+/* ============ 主体 ============ */
+main{max-width:1280px; margin:0 auto; padding:16px 20px 132px}
+
+/* 统计条 */
+.stats{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:14px}
+.stat{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-s);
+  padding:11px 13px; box-shadow:0 1px 2px rgba(16,32,48,.03);
+}
+.stat .k{font-size:11.5px; color:var(--muted); display:block; margin-bottom:3px}
+.stat .v{font-size:19px; font-weight:650; letter-spacing:-.2px; display:block}
+.stat .v em{font-style:normal; font-size:11.5px; font-weight:500; color:var(--muted); margin-left:3px}
+.stat.accent{background:var(--accent-s); border-color:var(--accent-s2)}
+.stat.accent .v{color:var(--accent-d)}
+
+/* 工具条 */
+.toolbar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:11px 12px; box-shadow:var(--shadow); margin-bottom:12px;
+}
+.search{position:relative; flex:1 1 260px; min-width:180px}
+.search svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); opacity:.45}
+.search input{
+  width:100%; height:36px; padding:0 34px 0 34px; border-radius:9px;
+  border:1px solid var(--line); background:#f8fafb; outline:none; transition:.16s;
+}
+.search input:focus{background:#fff; border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,127,111,.12)}
+.search .clear{
+  position:absolute; right:6px; top:50%; transform:translateY(-50%);
+  width:24px; height:24px; border:0; background:transparent; color:var(--muted); border-radius:6px;
+  display:none; align-items:center; justify-content:center;
+}
+.search.has-value .clear{display:flex}
+.tool-select{
+  height:36px; padding:0 30px 0 11px; border-radius:9px; border:1px solid var(--line);
+  background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' fill='none' stroke='%237c8896' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance:none; -webkit-appearance:none; outline:none; cursor:pointer; color:var(--ink2); font-size:13px;
+}
+.chip-toggle{
+  height:32px; padding:0 11px; border-radius:999px; border:1px solid var(--line);
+  background:#fff; color:var(--ink2); font-size:12.5px; display:inline-flex; align-items:center; gap:5px;
+}
+.chip-toggle.on{background:var(--star-s); border-color:#f0dca6; color:#8a6200; font-weight:600}
+.chip-toggle.only-mobile{display:none}
+
+/* 筛选面板 */
+.filters{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px 16px 12px; margin-bottom:12px;
+}
+.filters-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+.filters-head h2{font-size:13px; font-weight:600; color:var(--ink2); display:flex; align-items:center; gap:6px}
+.filters-head h2 span.dot{width:6px;height:6px;border-radius:3px;background:var(--accent);display:inline-block}
+.f-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 14px}
+.f-item{min-width:0}
+.f-item label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:4px}
+.f-item .row{display:flex; align-items:center; gap:6px}
+.f-item select, .f-item input{
+  width:100%; height:32px; padding:0 9px; border-radius:8px;
+  border:1px solid var(--line); background:#fafcfc; outline:none; font-size:12.5px; min-width:0;
+}
+.f-item select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background:#fafcfc url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' fill='none' stroke='%237c8896' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center; padding-right:24px}
+.f-item input:focus, .f-item select:focus{border-color:var(--accent); background:#fff}
+.f-item .row span{color:#b6c0c9; font-size:12px; flex:none}
+.f-note{font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.6}
+
+/* 结果栏 */
+.resultbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 2px 8px; flex-wrap:wrap}
+.resultbar .left{font-size:13px; color:var(--ink2)}
+.resultbar .left b{font-size:15px}
+.resultbar .left em{font-style:normal; color:var(--muted); font-size:12px; margin-left:8px}
+.resultbar .right{display:flex; align-items:center; gap:8px}
+
+/* ============ 桌面表格 ============ */
+.table-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:13px}
+thead th{
+  position:sticky; top:0; z-index:5;
+  background:#f8fafb; color:var(--muted); font-weight:600; font-size:11.5px;
+  text-align:left; padding:9px 10px; border-bottom:1px solid var(--line);
+  white-space:nowrap; letter-spacing:.2px;
+}
+thead th.sortable{cursor:pointer; user-select:none}
+thead th.sortable:hover{color:var(--accent-d)}
+thead th .arrow{display:inline-block; width:9px; text-align:center; opacity:.55; font-size:10px}
+tbody tr{cursor:pointer; transition:background .12s}
+tbody tr:hover{background:#f7fbfa}
+tbody td{padding:9px 10px; border-bottom:1px solid var(--line2); white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums}
+td .room{font-weight:650; font-size:13.5px; letter-spacing:.3px}
+td .sub{display:block; font-size:11px; color:var(--muted); font-weight:400; margin-top:1px}
+.price{font-weight:600; color:var(--ink)}
+.total{font-weight:700; color:var(--accent-d); font-variant-numeric:tabular-nums}
+.badge{
+  display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 7px;
+  border-radius:6px; font-size:11px; font-weight:600; white-space:nowrap;
+}
+.badge.sold{background:#eef1f4; color:#65717d}
+.badge.excl{background:var(--danger-s); color:var(--danger)}
+.badge.star{background:var(--star-s); color:#8a6200}
+.badge.type{background:#f1f5f8; color:#5a6875; font-weight:500}
+.badge.low{background:var(--accent-s); color:var(--accent-d)}
+tr.is-sold td .room::after{content:"·已选"; color:#95a0ab; font-size:10px; font-weight:500; margin-left:4px}
+tr.is-excl{opacity:.5}
+tr.is-excl td .room{text-decoration:line-through; text-decoration-color:#9aa5b0}
+tr.is-star{background:#fffdf5}
+tr.is-star:hover{background:#fffbeb}
+.star-btn{
+  border:0; background:transparent; padding:2px; line-height:0; border-radius:6px;
+  color:#cbd4dc; transition:.14s;
+}
+.star-btn:hover{background:#f1f4f7; color:var(--star)}
+.star-btn.on{color:var(--star)}
+.cmp-check{
+  width:18px; height:18px; border-radius:5px; border:1.5px solid #cfd8e0; background:#fff;
+  display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:11px;
+  padding:0; transition:.14s;
+}
+.cmp-check.on{background:var(--accent); border-color:var(--accent)}
+.row-btn{border:1px solid var(--line); background:#fff; color:var(--ink2); height:26px; padding:0 9px; border-radius:7px; font-size:12px}
+.row-btn:hover{border-color:var(--accent); color:var(--accent-d)}
+
+/* ============ 销控矩阵视图 ============ */
+.mx-pane{margin-bottom:12px}
+.mx-legend{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:10px 14px; margin-bottom:12px; box-shadow:var(--shadow);
+  font-size:12px; color:var(--ink2);
+}
+.mx-legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.mx-legend i.lg{width:16px; height:16px; border-radius:4px; display:inline-block; border:1px solid var(--line)}
+.mx-legend i.lg.sold{background:#c0392b; border-color:#c0392b}
+.mx-legend i.lg.free{background:#fff}
+.mx-legend i.lg.star{background:#fff6dc; border-color:#f0dca6}
+.mx-legend .mx-legend-tip{margin-left:auto; color:var(--muted); font-size:11.5px}
+.mx-block{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); margin-bottom:14px; overflow:hidden;
+}
+.mx-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:11px 14px; background:#f8fafb; border-bottom:1px solid var(--line);
+}
+.mx-head .mx-h{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+.mx-head h3{font-size:14.5px; font-weight:700; color:var(--ink)}
+.mx-head .mx-h span{font-size:11.5px; color:var(--muted)}
+.mx-meta{font-size:11.5px; color:var(--muted)}
+.mx-meta b{color:var(--ink2); font-weight:700}
+.mx-scroll{overflow-x:auto}
+table.mx-table{border-collapse:collapse; width:100%; min-width:520px; table-layout:fixed}
+table.mx-table th,table.mx-table td{border:1px solid #e2e8ed; padding:0; text-align:center}
+.mx-table thead th{position:static; background:#fbfcfd; padding:6px 2px; border-bottom:1px solid #dbe2e8}
+.mx-table thead th.mx-fl{width:62px; background:#f2f5f7; color:var(--ink2); font-size:12px; font-weight:700}
+.mx-table thead th.mx-uh b{display:block; font-size:12px; color:var(--ink); font-weight:700}
+.mx-table thead th.mx-uh span{display:block; font-size:9.5px; color:var(--muted); font-weight:500; line-height:1.3}
+.mx-table tbody th.mx-fl{background:#f7f9fa; color:var(--ink2); font-size:12px; font-weight:700; padding:8px 2px}
+.mx-cell{height:44px; position:relative; cursor:pointer; font-variant-numeric:tabular-nums; transition:filter .12s}
+.mx-cell>span{font-size:14px; font-weight:700; color:var(--ink)}
+.mx-cell.none{background:#fcfdfd; cursor:default; color:#dde3e8}
+.mx-cell.free{background:#fff}
+.mx-cell.free:hover{background:#e7f5f1}
+.mx-cell.sold{background:#c0392b}
+.mx-cell.sold>span{color:#fff; font-size:13px; letter-spacing:.5px}
+.mx-cell.sold:hover{background:#a93226}
+.mx-cell.excl{background:#f4f6f8; opacity:.7}
+.mx-cell.excl>span{text-decoration:line-through; color:#9aa5b0}
+.mx-cell.star{background:#fffbf0}
+.mx-cell.star.sold{background:#c0392b}
+.mx-star{position:absolute; top:2px; right:3px; font-size:10px; color:var(--star); font-style:normal; line-height:1}
+.mx-cell.sold .mx-star{color:#ffe9a8}
+.view-switch{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff}
+.view-switch button{
+  height:30px; padding:0 11px; border:0; background:transparent; color:var(--muted);
+  font-size:12px; font-weight:600; white-space:nowrap;
+}
+.view-switch button+button{border-left:1px solid var(--line)}
+.view-switch button.on{background:var(--accent); color:#fff}
+@media(max-width:520px){
+  .mx-legend{gap:10px; padding:9px 11px}
+  .mx-legend .mx-legend-tip{margin-left:0; width:100%}
+  .mx-cell{height:38px}
+  .mx-cell>span{font-size:12.5px}
+  table.mx-table{min-width:470px}
+}
+
+/* ============ 移动卡片 ============ */
+.cards{display:none; gap:10px; grid-template-columns:1fr}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-s);
+  padding:12px 13px; box-shadow:0 1px 2px rgba(16,32,48,.04); cursor:pointer; position:relative;
+}
+.card.star{background:#fffdf5; border-color:#f2e3b8}
+.card.sold{background:#fafbfc; opacity:.75}
+.card.excl{opacity:.5}
+.card.excl .c-room{text-decoration:line-through; text-decoration-color:#9aa5b0}
+.card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.c-room{font-size:17px; font-weight:700; letter-spacing:.4px; display:block}
+.c-loc{font-size:11.5px; color:var(--muted); display:block; margin-top:2px}
+.card-mid{display:flex; flex-wrap:wrap; gap:6px; margin:9px 0}
+.c-tag{font-size:11.5px; color:#5a6875; background:#f2f5f7; border-radius:6px; padding:2px 7px}
+.card-bot{display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-top:1px dashed var(--line); padding-top:8px}
+.c-price{font-size:12px; color:var(--muted)}
+.c-price b{font-size:15.5px; color:var(--accent-d); font-weight:700; font-variant-numeric:tabular-nums}
+.c-unit{font-size:11.5px; color:var(--muted)}
+
+/* 空状态 / 加载更多 */
+.empty{text-align:center; padding:56px 20px; color:var(--muted); background:var(--card); border:1px dashed var(--line); border-radius:var(--radius)}
+.empty h3{font-size:15px; color:var(--ink2); margin-bottom:6px; font-weight:600}
+.empty p{font-size:12.5px}
+.more-wrap{display:flex; justify-content:center; padding:16px 0 4px}
+.more-wrap .btn{min-width:180px}
+
+/* ============ 对比浮条 ============ */
+.cmp-bar{
+  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(17,26,34,.96); color:#fff; transform:translateY(110%);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1); box-shadow:0 -8px 30px rgba(0,0,0,.18);
+}
+.cmp-bar.show{transform:translateY(0)}
+.cmp-bar .chips{display:flex; gap:6px; overflow-x:auto; flex:1; min-width:0; scrollbar-width:none}
+.cmp-bar .chips::-webkit-scrollbar{display:none}
+.cmp-chip{display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.12); border-radius:999px; padding:4px 6px 4px 10px; font-size:12px; white-space:nowrap}
+.cmp-chip button{border:0;background:transparent;color:rgba(255,255,255,.7);line-height:0;padding:2px;border-radius:50%}
+.cmp-chip button:hover{color:#fff;background:rgba(255,255,255,.16)}
+.cmp-bar .btn{border:0}
+.cmp-bar .btn.primary{background:#fff;color:#0a6456}
+.cmp-bar .hint{font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap}
+
+/* ============ 弹层 ============ */
+.overlay{
+  position:fixed; inset:0; z-index:100; background:rgba(15,23,30,.42);
+  backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:20px;
+  opacity:0; pointer-events:none; transition:opacity .18s;
+}
+.overlay.show{opacity:1; pointer-events:auto}
+.sheet-box{
+  width:100%; max-width:600px; max-height:88vh; background:#fff; border-radius:16px;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.4); display:flex; flex-direction:column;
+  transform:translateY(12px) scale(.99); transition:transform .2s;
+}
+.overlay.show .sheet-box{transform:none}
+.sheet-box.wide{max-width:1000px}
+.sheet-head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:15px 18px; border-bottom:1px solid var(--line); flex:none;
+}
+.sheet-head h2{font-size:15.5px; font-weight:700; letter-spacing:.2px}
+.sheet-head .sub{font-size:11.5px; color:var(--muted); display:block; margin-top:2px; font-weight:400}
+.icon-btn{width:30px;height:30px;border-radius:8px;border:0;background:#f2f5f7;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:#e8edf1}
+.sheet-body{padding:16px 18px 20px; overflow:auto; -webkit-overflow-scrolling:touch}
+.sheet-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex:none; background:#fff; border-radius:0 0 16px 16px}
+
+/* 明细 */
+.d-hero{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px}
+.d-hero .room{font-size:26px; font-weight:750; letter-spacing:.6px; line-height:1.1; display:block}
+.d-hero .addr{display:block; font-size:12px; color:var(--muted); margin-top:5px}
+.d-hero .price{text-align:right; flex:none}
+.d-hero .price b{font-size:22px; color:var(--accent-d); font-weight:750; display:block; font-variant-numeric:tabular-nums}
+.d-hero .price span{font-size:11.5px; color:var(--muted)}
+.d-tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px}
+.d-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line2); border:1px solid var(--line2); border-radius:10px; overflow:hidden}
+.d-cell{background:#fff; padding:9px 11px}
+.d-cell .k{font-size:11px; color:var(--muted); display:block; margin-bottom:2px}
+.d-cell .v{font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; display:block}
+.d-insight{margin-top:14px; background:#f8fafb; border:1px solid var(--line); border-radius:10px; padding:11px 12px}
+.d-insight h4{font-size:12px; color:var(--ink2); margin-bottom:6px; font-weight:600}
+.d-insight ul{margin:0; padding-left:16px; font-size:12.5px; color:var(--ink2); line-height:1.8}
+.d-insight li b{color:var(--accent-d)}
+.d-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.d-actions .btn{flex:1 1 auto; min-width:calc(50% - 4px)}
+.status-seg{display:flex; gap:0; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-top:12px}
+.status-seg button{
+  flex:1; height:34px; border:0; background:#fff; color:var(--ink2); font-size:12.5px;
+  border-right:1px solid var(--line);
+}
+.status-seg button:last-child{border-right:0}
+.status-seg button.on{background:var(--accent); color:#fff; font-weight:600}
+.status-seg button.on[data-st="sold"]{background:#5f6b78}
+.status-seg button.on[data-st="excluded"]{background:var(--danger)}
+
+/* 对比表 */
+.cmp-table-wrap{overflow:auto; border:1px solid var(--line); border-radius:10px}
+.cmp-table{border-collapse:collapse; font-size:12.5px; min-width:100%}
+.cmp-table th,.cmp-table td{padding:8px 10px; border-bottom:1px solid var(--line2); text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums}
+.cmp-table thead th{position:static; background:#f8fafb; color:var(--ink); font-size:12px; font-weight:650; text-align:center}
+.cmp-table tbody th{text-align:left; color:var(--muted); font-weight:500; font-size:11.5px; background:#fbfcfd; position:sticky; left:0; z-index:2}
+.cmp-table td.best{background:var(--accent-s); color:var(--accent-d); font-weight:700}
+.cmp-table .rm{color:var(--muted);font-size:11px}
+
+/* 测算 */
+.calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 12px}
+.field{min-width:0}
+.field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:4px}
+.field input,.field select{
+  width:100%; height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--line);
+  background:#fafcfc; outline:none; font-size:13px; font-variant-numeric:tabular-nums;
+}
+.field input:focus,.field select:focus{border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px rgba(15,127,111,.1)}
+.field .unit{font-size:11px;color:var(--muted);margin-left:4px}
+.calc-sum{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px}
+.sum-card{background:#f8fafb; border:1px solid var(--line); border-radius:10px; padding:10px 11px}
+.sum-card .k{font-size:11px; color:var(--muted); display:block}
+.sum-card .v{font-size:17px; font-weight:700; color:var(--ink); display:block; margin-top:2px; font-variant-numeric:tabular-nums}
+.sum-card .v em{font-style:normal; font-size:11px; color:var(--muted); font-weight:500}
+.sum-card.hl{background:var(--accent-s); border-color:var(--accent-s2)}
+.sum-card.hl .v{color:var(--accent-d)}
+.calc-detail{margin-top:14px; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.calc-detail table{width:100%; font-size:12.5px}
+.calc-detail th,.calc-detail td{padding:8px 10px; border-bottom:1px solid var(--line2); text-align:right; font-variant-numeric:tabular-nums}
+.calc-detail th:first-child,.calc-detail td:first-child{text-align:left}
+.calc-detail thead th{background:#f8fafb; color:var(--muted); font-size:11px; font-weight:600; position:static}
+.calc-detail tbody tr:last-child td{border-bottom:0}
+.tip{font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.7}
+.tip b{color:var(--ink2)}
+
+/* 导入 */
+.drop{
+  border:1.5px dashed #cbd6de; border-radius:12px; padding:26px 18px; text-align:center;
+  background:#fafcfc; transition:.16s; cursor:pointer;
+}
+.drop:hover,.drop.over{border-color:var(--accent); background:var(--accent-s)}
+.drop .big{font-size:14px; font-weight:600; color:var(--ink2); margin-bottom:4px; display:block}
+.drop .small{font-size:12px; color:var(--muted); display:block}
+.cols-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 14px; font-size:12px; color:var(--ink2); margin-top:8px}
+.cols-list span::before{content:"·"; color:var(--accent); margin-right:5px}
+.import-log{margin-top:12px; font-size:12.5px}
+.import-log .ok{color:var(--accent-d)}
+.import-log .err{color:var(--danger)}
+.import-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+
+/* 底注 */
+.footnote{margin-top:22px; padding:0 2px; font-size:11.5px; color:var(--muted); line-height:1.9}
+.footnote b{color:var(--ink2); font-weight:600}
+
+/* ============ 意向清单排序 ============ */
+.star-list{display:flex; flex-direction:column; gap:8px}
+.star-item{
+  display:flex; align-items:center; gap:9px; padding:9px 11px;
+  border:1px solid var(--line); border-radius:10px; background:#fff;
+  transition:box-shadow .15s, border-color .15s;
+}
+.star-item.dragging{
+  border-color:var(--accent); background:#fbfffd;
+  box-shadow:0 10px 24px -12px rgba(15,127,111,.7); position:relative; z-index:2;
+}
+.drag-handle{
+  flex:none; width:24px; height:30px; display:flex; align-items:center; justify-content:center;
+  color:#aab6c1; cursor:grab; touch-action:none; user-select:none;
+  -webkit-user-select:none; border-radius:6px; font-size:16px; line-height:1;
+}
+.drag-handle:hover{color:var(--accent); background:var(--accent-s)}
+.drag-handle:active{cursor:grabbing}
+body.dragging-star{user-select:none; -webkit-user-select:none; cursor:grabbing}
+.star-rank{
+  flex:none; width:22px; height:22px; border-radius:50%;
+  background:var(--star-s); color:#8a6200; font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+.star-main{flex:1; min-width:0}
+.star-main b{font-size:13.5px; font-weight:650; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.star-main em{font-style:normal; font-size:11px; color:var(--muted); display:block; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.star-price{flex:none; font-size:13px; font-weight:700; color:var(--accent-d); font-variant-numeric:tabular-nums}
+.star-moves{display:flex; flex-direction:column; gap:2px; flex:none}
+.star-moves button{
+  width:22px; height:15px; border:1px solid var(--line); background:#fff; border-radius:4px;
+  color:var(--ink2); font-size:9px; line-height:1; padding:0; cursor:pointer;
+}
+.star-moves button:hover{border-color:var(--accent); color:var(--accent-d)}
+.star-empty{text-align:center; padding:36px 10px; color:var(--muted); font-size:13px; line-height:1.9}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .f-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  main{padding:12px 12px 150px}
+  .topbar{padding:8px 12px}
+  .brand-text p{display:none}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .stat{padding:9px 10px}
+  .stat .v{font-size:16px}
+  .stat:nth-child(4),.stat:nth-child(5){display:none}
+  .toolbar{padding:9px; gap:8px; border-radius:12px}
+  .search{flex:1 1 100%; order:-1}
+  .chip-toggle.only-mobile{display:inline-flex}
+  .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .table-card{display:none}
+  .cards{display:grid}
+  .cmp-bar{padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+  .cmp-bar .hint{display:none}
+  .overlay{padding:0; align-items:flex-end}
+  .sheet-box{max-width:none; max-height:92vh; border-radius:16px 16px 0 0; transform:translateY(24px)}
+  .sheet-box.wide{max-width:none}
+  .sheet-foot{border-radius:0}
+  .d-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .calc-grid{grid-template-columns:1fr 1fr}
+  .calc-sum{grid-template-columns:1fr 1fr}
+  .cols-list{grid-template-columns:1fr}
+  .cmp-table th:nth-child(n+4),.cmp-table td:nth-child(n+4){display:none}
+}
+@media (max-width:420px){
+  .brand-text h1{font-size:14.5px}
+  .top-actions .btn{padding:0 10px; font-size:12.5px}
+  .btn .label-long{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">选</div>
+    <div class="brand-text">
+      <h1>选房工具</h1>
+      <p id="brandSub">马銮湾保障房地铁社区二期 · 第一批房源</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnImport" title="导入房源清单"><span>导入</span></button>
+    <button class="btn ghost" id="btnCalc" title="贷款测算"><span>测算</span></button>
+    <button class="btn primary" id="btnCompare"><span>对比</span><span class="cnt" id="cmpCount">0</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 统计 ================= -->
+  <section class="stats" id="stats"></section>
+
+  <!-- ================= 工具条 ================= -->
+  <section class="toolbar">
+    <div class="search" id="searchBox">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input id="q" type="search" placeholder="搜房号 / 楼栋，如 201、A08 2号楼" autocomplete="off">
+      <button class="clear" id="qClear" aria-label="清空">✕</button>
+    </div>
+    <select class="tool-select" id="sortSel" aria-label="排序">
+      <option value="default">默认：楼栋 + 房号</option>
+      <option value="total-asc">总价 低 → 高</option>
+      <option value="total-desc">总价 高 → 低</option>
+      <option value="price-asc">单价 低 → 高</option>
+      <option value="price-desc">单价 高 → 低</option>
+      <option value="area-asc">面积 小 → 大</option>
+      <option value="area-desc">面积 大 → 小</option>
+      <option value="floor-asc">楼层 低 → 高</option>
+      <option value="floor-desc">楼层 高 → 低</option>
+      <option value="star">★ 意向顺序（自定义）</option>
+    </select>
+    <button class="chip-toggle only-mobile" id="btnFilterToggle">筛选</button>
+    <button class="chip-toggle" id="btnStarOnly">★ 只看标星</button>
+    <button class="chip-toggle" id="btnStarSort">↕ 意向排序</button>
+    <button class="btn small" id="btnExport">导出结果</button>
+  </section>
+
+  <!-- ================= 筛选 ================= -->
+  <section class="filters" id="filterPanel">
+    <div class="filters-head">
+      <h2><span class="dot"></span><span>筛选条件</span></h2>
+      <button class="btn small" id="btnReset">重置全部</button>
+    </div>
+    <div class="f-grid">
+      <div class="f-item">
+        <label for="fPlot">地块</label>
+        <select id="fPlot"></select>
+      </div>
+      <div class="f-item">
+        <label for="fBld">楼栋</label>
+        <select id="fBld"></select>
+      </div>
+      <div class="f-item">
+        <label for="fType">套型（按户型图）</label>
+        <select id="fType">
+          <option value="">全部</option>
+          <option value="西边套">西边套</option>
+          <option value="西次边">西次边</option>
+          <option value="电梯口">电梯口</option>
+          <option value="楼梯口">楼梯口</option>
+          <option value="走廊">走廊</option>
+          <option value="东次边">东次边</option>
+          <option value="东边套">东边套</option>
+        </select>
+      </div>
+      <div class="f-item">
+        <label for="fStatus">状态</label>
+        <select id="fStatus">
+          <option value="">全部房源</option>
+          <option value="available">仅可选</option>
+          <option value="star">仅标星</option>
+          <option value="sold">已选</option>
+          <option value="excluded">已排除</option>
+        </select>
+      </div>
+      <div class="f-item">
+        <label>楼层</label>
+        <div class="row"><input id="fFmin" type="number" inputmode="numeric" placeholder="最低"><span>—</span><input id="fFmax" type="number" inputmode="numeric" placeholder="最高"></div>
+      </div>
+      <div class="f-item">
+        <label>建筑面积（㎡）</label>
+        <div class="row"><input id="fAmin" type="number" inputmode="decimal" placeholder="最小"><span>—</span><input id="fAmax" type="number" inputmode="decimal" placeholder="最大"></div>
+      </div>
+      <div class="f-item">
+        <label>总价（万元）</label>
+        <div class="row"><input id="fTmin" type="number" inputmode="decimal" placeholder="最低"><span>—</span><input id="fTmax" type="number" inputmode="decimal" placeholder="最高"></div>
+      </div>
+      <div class="f-item">
+        <label>销售单价（元/㎡）</label>
+        <div class="row"><input id="fPmin" type="number" inputmode="numeric" placeholder="最低"><span>—</span><input id="fPmax" type="number" inputmode="numeric" placeholder="最高"></div>
+      </div>
+    </div>
+    <p class="f-note">套型说明：按《琴月居 / 明瑟居户型清单》标注 —— 西边套、西次边、电梯口、楼梯口、走廊、东次边、东边套；同一栋两个门牌为镜像关系（如 384 号的 01 是走廊、385 号的 01 是东边套）。其中 381 号（明瑟居 4 号楼）的 04 为电梯口、03 为楼梯口，与 388 号、389 号相反，请以现场为准。</p>
+  </section>
+
+  <!-- ================= 结果 ================= -->
+  <div class="resultbar">
+    <div class="left" id="resultInfo"><b>0</b> 套<em></em></div>
+    <div class="right">
+      <span id="rangeInfo" style="font-size:11.5px;color:#7c8896"></span>
+      <div class="view-switch" id="viewSwitch">
+        <button type="button" data-view="matrix" class="on">▦ 销控表</button>
+        <button type="button" data-view="list">☰ 明细列表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 销控矩阵 ================= -->
+  <div id="matrixPane" class="mx-pane">
+    <div class="mx-legend">
+      <span><i class="lg sold"></i>红色＝已售 / 已选</span>
+      <span><i class="lg free"></i>数字＝销控表序号（点格子看详情）</span>
+      <span><i class="lg star"></i>★ 我的意向</span>
+      <span class="mx-legend-tip">按门牌分块 · 楼层从上到下</span>
+    </div>
+    <div id="matrixView"></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34px"></th>
+            <th style="width:30px"></th>
+            <th>地块 / 楼栋</th>
+            <th>房号</th>
+            <th class="sortable" data-key="floor" style="width:64px">楼层<span class="arrow" id="ar-floor"></span></th>
+            <th class="sortable" data-key="area" style="width:78px">建面<span class="arrow" id="ar-area"></span></th>
+            <th style="width:70px">套内</th>
+            <th class="sortable" data-key="price" style="width:88px">单价<span class="arrow" id="ar-price"></span></th>
+            <th class="sortable" data-key="total" style="width:96px">总价<span class="arrow" id="ar-total"></span></th>
+            <th style="width:74px">套型</th>
+            <th style="width:64px">状态</th>
+            <th style="width:58px"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="more-wrap hide" id="moreWrap">
+    <button class="btn" id="btnMore">加载更多</button>
+  </div>
+
+  <p class="footnote" id="footnote">
+    <b>数据说明：</b>默认数据来自附件《马銮湾保障房地铁社区二期项目第一批房源清单》，共 1104 套。<br>
+    <b>隐私说明：</b>所有筛选、标星、已选标记、对比与测算均在本机浏览器完成，不上传任何数据、无账号登录；清除浏览器数据会一并清除标记。
+  </p>
+</main>
+
+<!-- ================= 对比浮条 ================= -->
+<div class="cmp-bar" id="cmpBar">
+  <div class="chips" id="cmpChips"></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="btn small" id="cmpClear" style="background:transparent;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.2)">清空</button>
+    <button class="btn small primary" id="cmpOpen">查看对比</button>
+  </div>
+</div>
+
+<!-- ================= 明细 ================= -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet-box" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 id="detailTitle">房源明细</h2>
+      <button class="icon-btn" data-close="detailOverlay" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ================= 对比 ================= -->
+<div class="overlay" id="cmpOverlay">
+  <div class="sheet-box wide" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2>多房源对比<span class="sub">同一列是一套房源，绿色为该行最优值</span></h2>
+      <button class="icon-btn" data-close="cmpOverlay" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body" id="cmpBody"></div>
+  </div>
+</div>
+
+<!-- ================= 意向排序 ================= -->
+<div class="overlay" id="starSortOverlay">
+  <div class="sheet-box" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2>意向清单排序<span class="sub">按住左侧手柄上下拖动，松手即自动保存</span></h2>
+      <button class="icon-btn" data-close="starSortOverlay" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="star-list" id="starList"></div>
+      <p class="tip" id="starTip"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 测算 ================= -->
+<div class="overlay" id="calcOverlay">
+  <div class="sheet-box wide" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2>公积金 / 商业贷款测算<span class="sub" id="calcSub">组合贷，可改成纯公积金或纯商贷</span></h2>
+      <button class="icon-btn" data-close="calcOverlay" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="calc-grid">
+        <div class="field">
+          <label>房屋总价（元）</label>
+          <input id="cTotal" type="number" inputmode="numeric" step="1000">
+        </div>
+        <div class="field">
+          <label>首付比例</label>
+          <select id="cDown">
+            <option value="15">15%</option>
+            <option value="20" selected>20%</option>
+            <option value="25">25%</option>
+            <option value="30">30%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>公积金贷款额（元，0 = 纯商贷）</label>
+          <input id="cGjj" type="number" inputmode="numeric" step="10000">
+        </div>
+        <div class="field">
+          <label>公积金年利率（%）</label>
+          <input id="cGjjRate" type="number" inputmode="decimal" step="0.05">
+        </div>
+        <div class="field">
+          <label>公积金年限（年）</label>
+          <select id="cGjjYears"></select>
+        </div>
+        <div class="field">
+          <label>商贷年利率（%）</label>
+          <input id="cComRate" type="number" inputmode="decimal" step="0.05">
+        </div>
+        <div class="field">
+          <label>商贷年限（年）</label>
+          <select id="cComYears"></select>
+        </div>
+        <div class="field">
+          <label>商贷金额（元，自动补足）</label>
+          <input id="cCom" type="number" inputmode="numeric" step="10000">
+        </div>
+      </div>
+
+      <div class="calc-sum" id="calcSum"></div>
+      <div class="calc-detail" id="calcDetail"></div>
+      <p class="tip">月供按<b>按月计息、当月还款</b>测算；公积金与商贷利率以签约时实际执行利率为准，可自行改写。此处结果仅供选房决策参考，不构成贷款承诺。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 导入 ================= -->
+<div class="overlay" id="importOverlay">
+  <div class="sheet-box" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2>导入房源清单<span class="sub">支持 .xlsx / .xls / .csv，表头含“栋号”“房号”即可</span></h2>
+      <button class="icon-btn" data-close="importOverlay" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="drop" id="dropZone">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hide">
+        <span class="big">点击选择文件，或把表格拖到这里</span>
+        <span class="small">识别列：序号、项目地块、栋号、房屋坐落、房号、房型、建筑面积、套内面积、单价、总价、状态</span>
+      </label>
+      <div class="cols-list">
+        <span>地块 / 项目地块</span><span>栋号 / 楼栋</span>
+        <span>房屋坐落（含 X 号 YYY 室）</span><span>房号 / 房号（室）</span>
+        <span>建筑面积（㎡）</span><span>套内面积（㎡）</span>
+        <span>销售单价（元/㎡）</span><span>销售总价（元）</span>
+        <span>状态 / 是否可售（已选、已售、否 → 标为已选）</span><span>序号（可缺省，自动编号）</span>
+      </div>
+      <div class="import-log" id="importLog"></div>
+      <div class="import-actions">
+        <button class="btn small" id="btnTemplate">下载 CSV 模板</button>
+        <button class="btn small" id="btnResetData">恢复内置数据</button>
+        <button class="btn small" id="btnExportAll">导出当前数据（CSV）</button>
+      </div>
+      <p class="tip">单价或总价缺一项时，会按 总价 ÷ 建筑面积 自动补齐；同样，缺总价会用 单价 × 面积 补。导入的数据与标记都保存在本机浏览器。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 数据 ================= -->
+<script id="seed" type="application/json">{"plots":["A08地块（明瑟居）","A09地块（琴月居）"],"rows":[[1,0,"2号楼","378","201",70.56,52.52,5221.06,368398],[2,0,"2号楼","378","202",70.56,52.52,4696.0,331350],[3,0,"2号楼","378","203",70.66,52.59,5330.0,376618],[4,0,"2号楼","378","204",69.87,52.0,6005.0,419569],[5,0,"2号楼","378","301",70.56,52.52,5478.0,386528],[6,0,"2号楼","378","302",70.56,52.52,4954.48,349588],[7,0,"2号楼","378","303",70.66,52.59,5587.0,394777],[8,0,"2号楼","378","304",69.87,52.0,6262.0,437526],[9,0,"2号楼","378","401",70.56,52.52,5698.0,402051],[10,0,"2号楼","378","402",70.56,52.52,5173.0,365007],[11,0,"2号楼","378","403",70.66,52.59,5807.0,410323],[12,0,"2号楼","378","404",69.87,52.0,6482.0,452897],[13,0,"2号楼","378","501",70.56,52.52,5763.0,406637],[14,0,"2号楼","378","502",70.56,52.52,5238.0,369593],[15,0,"2号楼","378","503",70.66,52.59,5872.0,414916],[16,0,"2号楼","378","504",70.35,52.36,6541.0,460159],[17,0,"2号楼","378","601",70.56,52.52,5773.64,407388],[18,0,"2号楼","378","602",70.56,52.52,5248.0,370299],[19,0,"2号楼","378","603",70.66,52.59,5882.0,415622],[20,0,"2号楼","378","604",70.35,52.36,6551.0,460863],[21,0,"2号楼","378","701",70.56,52.52,5783.56,408088],[22,0,"2号楼","378","702",70.56,52.52,5257.94,371000],[23,0,"2号楼","378","703",70.66,52.59,5892.0,416329],[24,0,"2号楼","378","704",70.35,52.36,6561.0,461566],[25,0,"2号楼","378","801",70.56,52.52,5793.06,408758],[26,0,"2号楼","378","802",70.56,52.52,5268.0,371710],[27,0,"2号楼","378","803",70.66,52.59,5902.0,417035],[28,0,"2号楼","378","804",70.35,52.36,6571.0,462270],[29,0,"2号楼","378","901",70.56,52.52,5803.0,409460],[30,0,"2号楼","378","902",70.56,52.52,5278.0,372416],[31,0,"2号楼","378","903",70.66,52.59,5912.0,417742],[32,0,"2号楼","378","904",70.35,52.36,6581.0,462973],[33,0,"2号楼","378","1001",70.56,52.52,5813.0,410165],[34,0,"2号楼","378","1002",70.56,52.52,5288.0,373121],[35,0,"2号楼","378","1003",70.66,52.59,5925.11,418668],[36,0,"2号楼","378","1004",70.35,52.36,6591.0,463677],[37,0,"2号楼","378","1101",70.88,52.75,5819.0,412451],[38,0,"2号楼","378","1102",70.88,52.75,5294.0,375239],[39,0,"2号楼","378","1103",70.91,52.78,5929.0,420425],[40,0,"2号楼","378","1104",70.93,52.79,6594.0,467712],[41,0,"2号楼","378","1201",70.88,52.75,5829.0,413160],[42,0,"2号楼","378","1202",70.88,52.75,5304.0,375948],[43,0,"2号楼","378","1203",70.91,52.78,5939.05,421138],[44,0,"2号楼","378","1204",70.93,52.79,6604.0,468422],[45,0,"2号楼","378","1301",70.88,52.75,5819.0,412451],[46,0,"2号楼","378","1302",70.88,52.75,5294.0,375239],[47,0,"2号楼","378","1303",70.91,52.78,5929.0,420425],[48,0,"2号楼","378","1304",70.93,52.79,6594.0,467712],[49,0,"2号楼","378","1401",70.88,52.75,5799.0,411033],[50,0,"2号楼","378","1402",70.88,52.75,5274.0,373821],[51,0,"2号楼","378","1403",70.91,52.78,5909.0,419007],[52,0,"2号楼","378","1404",70.93,52.79,6574.06,466298],[53,0,"2号楼","378","1501",70.88,52.75,5859.0,415286],[54,0,"2号楼","378","1502",70.88,52.75,5334.06,378078],[55,0,"2号楼","378","1503",70.91,52.78,5969.0,423262],[56,0,"2号楼","378","1504",70.93,52.79,6634.0,470550],[57,0,"2号楼","378","1601",70.88,52.75,5879.06,416708],[58,0,"2号楼","378","1602",70.88,52.75,5354.0,379492],[59,0,"2号楼","378","1603",70.91,52.78,5989.0,424680],[60,0,"2号楼","378","1604",70.93,52.79,6654.0,471968],[61,0,"2号楼","378","1701",70.88,52.75,5899.0,418121],[62,0,"2号楼","378","1702",70.88,52.75,5374.0,380909],[63,0,"2号楼","378","1703",70.91,52.78,6009.0,426098],[64,0,"2号楼","378","1704",70.93,52.79,6674.0,473387],[65,0,"2号楼","378","1801",70.88,52.75,5879.06,416708],[66,0,"2号楼","378","1802",70.88,52.75,5354.0,379492],[67,0,"2号楼","378","1803",70.91,52.78,5989.0,424680],[68,0,"2号楼","378","1804",70.93,52.79,6654.0,471968],[69,0,"2号楼","378","1901",70.88,52.75,5999.0,425209],[70,0,"2号楼","378","1902",70.88,52.75,5474.0,387997],[71,0,"2号楼","378","1903",70.91,52.78,6109.0,433189],[72,0,"2号楼","378","1904",70.93,52.79,6776.94,480688],[73,0,"2号楼","378","2001",70.88,52.75,6019.0,426627],[74,0,"2号楼","378","2002",70.88,52.75,5494.0,389415],[75,0,"2号楼","378","2003",70.91,52.78,6129.0,434607],[76,0,"2号楼","378","2004",70.93,52.79,6794.0,481898],[77,0,"2号楼","378","2101",70.88,52.75,6039.62,428088],[78,0,"2号楼","378","2102",70.88,52.75,5514.0,390832],[79,0,"2号楼","378","2103",70.91,52.78,6149.0,436026],[80,0,"2号楼","378","2104",70.93,52.79,6814.0,483317],[81,0,"2号楼","378","2201",70.88,52.75,6059.0,429462],[82,0,"2号楼","378","2202",70.88,52.75,5534.0,392250],[83,0,"2号楼","378","2203",70.91,52.78,6172.44,437688],[84,0,"2号楼","378","2204",70.93,52.79,6834.0,484736],[85,0,"2号楼","378","2301",70.88,52.75,6079.0,430880],[86,0,"2号楼","378","2302",70.88,52.75,5554.0,393668],[87,0,"2号楼","378","2303",70.91,52.78,6189.0,438862],[88,0,"2号楼","378","2304",70.93,52.79,6854.05,486158],[89,0,"2号楼","378","2401",70.88,52.75,6099.0,432297],[90,0,"2号楼","378","2402",70.88,52.75,5574.0,395085],[91,0,"2号楼","378","2403",70.91,52.78,6209.0,440280],[92,0,"2号楼","378","2404",70.93,52.79,6874.0,487573],[93,0,"2号楼","378","2501",70.88,52.75,6119.0,433715],[94,0,"2号楼","378","2502",70.88,52.75,5594.0,396503],[95,0,"2号楼","378","2503",70.91,52.78,6229.0,441698],[96,0,"2号楼","378","2504",70.93,52.79,6894.0,488991],[97,0,"2号楼","378","2601",70.88,52.75,6130.33,434518],[98,0,"2号楼","378","2602",70.88,52.75,5604.0,397212],[99,0,"2号楼","378","2603",70.91,52.78,6238.88,442399],[100,0,"2号楼","378","2604",70.93,52.79,6904.0,489701],[101,0,"2号楼","378","2701",70.88,52.75,6139.0,435132],[102,0,"2号楼","378","2702",70.88,52.75,5614.0,397920],[103,0,"2号楼","378","2703",70.91,52.78,6249.0,443117],[104,0,"2号楼","378","2704",70.93,52.79,6914.0,490410],[105,0,"2号楼","378","2801",70.88,52.75,6149.0,435841],[106,0,"2号楼","378","2802",70.88,52.75,5624.0,398629],[107,0,"2号楼","378","2803",70.91,52.78,6257.03,443686],[108,0,"2号楼","378","2804",70.93,52.79,6924.0,491119],[109,0,"2号楼","378","2901",70.88,52.75,6159.0,436550],[110,0,"2号楼","378","2902",70.88,52.75,5634.0,399338],[111,0,"2号楼","378","2903",70.91,52.78,6273.84,444878],[112,0,"2号楼","378","2904",70.93,52.79,6934.0,491829],[113,0,"2号楼","378","3001",70.88,52.75,5884.0,417058],[114,0,"2号楼","378","3002",70.88,52.75,5359.59,379888],[115,0,"2号楼","378","3003",70.91,52.78,5994.0,425035],[116,0,"2号楼","378","3004",70.93,52.79,6659.0,472323],[117,0,"2号楼","379","201",69.87,52.0,6065.0,423762],[118,0,"2号楼","379","202",70.66,52.59,5430.06,383688],[119,0,"2号楼","379","203",70.56,52.52,4806.0,339111],[120,0,"2号楼","379","204",70.56,52.52,5281.0,372627],[121,0,"2号楼","379","301",69.87,52.0,6322.0,441718],[122,0,"2号楼","379","302",70.66,52.59,5687.0,401843],[123,0,"2号楼","379","303",70.56,52.52,5063.0,357245],[124,0,"2号楼","379","304",70.56,52.52,5538.0,390761],[125,0,"2号楼","379","401",69.87,52.0,6542.0,457090],[126,0,"2号楼","379","402",70.66,52.59,5907.0,417389],[127,0,"2号楼","379","403",70.56,52.52,5283.0,372768],[128,0,"2号楼","379","404",70.56,52.52,5758.05,406288],[129,0,"2号楼","379","501",70.35,52.36,6601.0,464380],[130,0,"2号楼","379","502",70.66,52.59,5972.0,421982],[131,0,"2号楼","379","503",70.56,52.52,5348.0,377355],[132,0,"2号楼","379","504",70.56,52.52,5823.0,410871],[133,0,"2号楼","379","601",70.35,52.36,6661.0,468601],[134,0,"2号楼","379","602",70.66,52.59,5982.0,422688],[135,0,"2号楼","379","603",70.56,52.52,5358.0,378060],[136,0,"2号楼","379","604",70.56,52.52,5833.0,411576],[137,0,"2号楼","379","701",70.35,52.36,6671.0,469305],[138,0,"2号楼","379","702",70.66,52.59,5992.0,423395],[139,0,"2号楼","379","703",70.56,52.52,5368.0,378766],[140,0,"2号楼","379","704",70.56,52.52,5843.0,412282],[141,0,"2号楼","379","801",70.35,52.36,6681.0,470008],[142,0,"2号楼","379","802",70.66,52.59,6002.0,424101],[143,0,"2号楼","379","803",70.56,52.52,5378.0,379472],[144,0,"2号楼","379","804",70.56,52.52,5853.0,412988],[145,0,"2号楼","379","901",70.35,52.36,6691.0,470712],[146,0,"2号楼","379","902",70.66,52.59,6012.0,424808],[147,0,"2号楼","379","903",70.56,52.52,5388.0,380177],[148,0,"2号楼","379","904",70.56,52.52,5863.0,413693],[149,0,"2号楼","379","1001",70.35,52.36,6701.0,471415],[150,0,"2号楼","379","1002",70.66,52.59,6022.0,425515],[151,0,"2号楼","379","1003",70.56,52.52,5398.0,380883],[152,0,"2号楼","379","1004",70.56,52.52,5873.0,414399],[153,0,"2号楼","379","1101",70.93,52.79,6704.0,475515],[154,0,"2号楼","379","1102",70.91,52.78,6029.0,427516],[155,0,"2号楼","379","1103",70.88,52.75,5404.0,383036],[156,0,"2号楼","379","1104",70.88,52.75,5879.06,416708],[157,0,"2号楼","379","1201",70.93,52.79,6714.06,476228],[158,0,"2号楼","379","1202",70.91,52.78,6039.0,428225],[159,0,"2号楼","379","1203",70.88,52.75,5414.62,383788],[160,0,"2号楼","379","1204",70.88,52.75,5889.0,417412],[161,0,"2号楼","379","1301",70.93,52.79,6704.0,475515],[162,0,"2号楼","379","1302",70.91,52.78,6029.0,427516],[163,0,"2号楼","379","1303",70.88,52.75,5404.0,383036],[164,0,"2号楼","379","1304",70.88,52.75,5879.06,416708],[165,0,"2号楼","379","1401",70.93,52.79,6684.0,474096],[166,0,"2号楼","379","1402",70.91,52.78,6009.0,426098],[167,0,"2号楼","379","1403",70.88,52.75,5384.0,381618],[168,0,"2号楼","379","1404",70.88,52.75,5859.0,415286],[169,0,"2号楼","379","1501",70.93,52.79,6744.0,478352],[170,0,"2号楼","379","1502",70.91,52.78,6069.0,430353],[171,0,"2号楼","379","1503",70.88,52.75,5444.0,385871],[172,0,"2号楼","379","1504",70.88,52.75,5919.0,419539],[173,0,"2号楼","379","1601",70.93,52.79,6764.0,479771],[174,0,"2号楼","379","1602",70.91,52.78,6089.0,431771],[175,0,"2号楼","379","1603",70.88,52.75,5464.0,387288],[176,0,"2号楼","379","1604",70.88,52.75,5939.0,420956],[177,0,"2号楼","379","1701",70.93,52.79,6784.0,481189],[178,0,"2号楼","379","1702",70.91,52.78,6109.0,433189],[179,0,"2号楼","379","1703",70.88,52.75,5484.0,388706],[180,0,"2号楼","379","1704",70.88,52.75,5959.06,422378],[181,0,"2号楼","379","1801",70.93,52.79,6764.0,479771],[182,0,"2号楼","379","1802",70.91,52.78,6089.0,431771],[183,0,"2号楼","379","1803",70.88,52.75,5464.0,387288],[184,0,"2号楼","379","1804",70.88,52.75,5939.0,420956],[185,0,"2号楼","379","1901",70.93,52.79,6884.0,488282],[186,0,"2号楼","379","1902",70.91,52.78,6209.0,440280],[187,0,"2号楼","379","1903",70.88,52.75,5584.06,395798],[188,0,"2号楼","379","1904",70.88,52.75,6059.0,429462],[189,0,"2号楼","379","2001",70.93,52.79,6904.0,489701],[190,0,"2号楼","379","2002",70.91,52.78,6229.0,441698],[191,0,"2号楼","379","2003",70.88,52.75,5604.0,397212],[192,0,"2号楼","379","2004",70.88,52.75,6079.0,430880],[193,0,"2号楼","379","2101",70.93,52.79,6924.0,491119],[194,0,"2号楼","379","2102",70.91,52.78,6249.0,443117],[195,0,"2号楼","379","2103",70.88,52.75,5624.0,398629],[196,0,"2号楼","379","2104",70.88,52.75,6099.0,432297],[197,0,"2号楼","379","2201",70.93,52.79,6944.0,492538],[198,0,"2号楼","379","2202",70.91,52.78,6277.22,445118],[199,0,"2号楼","379","2203",70.88,52.75,5644.58,400088],[200,0,"2号楼","379","2204",70.88,52.75,6119.0,433715],[201,0,"2号楼","379","2301",70.93,52.79,6964.0,493957],[202,0,"2号楼","379","2302",70.91,52.78,6289.0,445953],[203,0,"2号楼","379","2303",70.88,52.75,5664.05,401468],[204,0,"2号楼","379","2304",70.88,52.75,6139.0,435132],[205,0,"2号楼","379","2401",70.93,52.79,6984.0,495375],[206,0,"2号楼","379","2402",70.91,52.78,6309.0,447371],[207,0,"2号楼","379","2403",70.88,52.75,5684.0,402882],[208,0,"2号楼","379","2404",70.88,52.75,6159.0,436550],[209,0,"2号楼","379","2501",70.93,52.79,7004.06,496798],[210,0,"2号楼","379","2502",70.91,52.78,6329.0,448789],[211,0,"2号楼","379","2503",70.88,52.75,5704.0,404300],[212,0,"2号楼","379","2504",70.88,52.75,6179.0,437968],[213,0,"2号楼","379","2601",70.93,52.79,7014.0,497503],[214,0,"2号楼","379","2602",70.91,52.78,6341.81,449698],[215,0,"2号楼","379","2603",70.88,52.75,5714.0,405008],[216,0,"2号楼","379","2604",70.88,52.75,6189.0,438676],[217,0,"2号楼","379","2701",70.93,52.79,7024.0,498212],[218,0,"2号楼","379","2702",70.91,52.78,6349.0,450208],[219,0,"2号楼","379","2703",70.88,52.75,5724.0,405717],[220,0,"2号楼","379","2704",70.88,52.75,6199.0,439385],[221,0,"2号楼","379","2801",70.93,52.79,7034.0,498922],[222,0,"2号楼","379","2802",70.91,52.78,6359.0,450917],[223,0,"2号楼","379","2803",70.88,52.75,5734.0,406426],[224,0,"2号楼","379","2804",70.88,52.75,6209.06,440098],[225,0,"2号楼","379","2901",70.93,52.79,7044.0,499631],[226,0,"2号楼","379","2902",70.91,52.78,6369.0,451626],[227,0,"2号楼","379","2903",70.88,52.75,5744.0,407135],[228,0,"2号楼","379","2904",70.88,52.75,6219.0,440803],[229,0,"2号楼","379","3001",70.93,52.79,6769.0,480125],[230,0,"2号楼","379","3002",70.91,52.78,6094.0,432126],[231,0,"2号楼","379","3003",70.88,52.75,5469.0,387643],[232,0,"2号楼","379","3004",70.88,52.75,5944.0,421311],[233,0,"4号楼","381","201",68.97,52.32,6402.61,441588],[234,0,"4号楼","381","202",69.45,52.68,5472.0,380030],[235,0,"4号楼","381","203",69.35,52.61,5098.0,353546],[236,0,"4号楼","381","204",69.35,52.61,4838.0,335515],[237,0,"4号楼","381","205",69.45,52.68,5312.0,368918],[238,0,"4号楼","381","206",68.97,52.32,5992.0,413268],[239,0,"4号楼","381","301",68.97,52.32,6509.0,448926],[240,0,"4号楼","381","302",69.45,52.68,5729.0,397879],[241,0,"4号楼","381","303",69.35,52.61,5355.0,371369],[242,0,"4号楼","381","304",69.35,52.61,5095.0,353338],[243,0,"4号楼","381","305",69.45,52.68,5569.0,386767],[244,0,"4号楼","381","306",68.97,52.32,6249.06,430998],[245,0,"4号楼","381","401",68.97,52.32,6729.0,464099],[246,0,"4号楼","381","402",69.45,52.68,5949.0,413158],[247,0,"4号楼","381","403",69.35,52.61,5575.0,386626],[248,0,"4号楼","381","404",69.35,52.61,5315.0,368595],[249,0,"4号楼","381","405",69.45,52.68,5789.0,402046],[250,0,"4号楼","381","406",68.97,52.32,6469.0,446167],[251,0,"4号楼","381","501",68.97,52.32,6794.0,468582],[252,0,"4号楼","381","502",69.45,52.68,6014.0,417672],[253,0,"4号楼","381","503",69.35,52.61,5640.06,391138],[254,0,"4号楼","381","504",69.35,52.61,5380.0,373103],[255,0,"4号楼","381","505",69.45,52.68,5854.0,406560],[256,0,"4号楼","381","506",68.97,52.32,6534.0,450650],[257,0,"4号楼","381","601",69.53,52.75,6848.0,476141],[258,0,"4号楼","381","602",69.52,52.74,6073.0,422195],[259,0,"4号楼","381","603",69.49,52.71,5698.06,395958],[260,0,"4号楼","381","604",69.49,52.71,5438.0,377887],[261,0,"4号楼","381","605",69.52,52.74,5913.0,411072],[262,0,"4号楼","381","606",69.53,52.75,6688.0,465017],[263,0,"4号楼","381","701",69.53,52.75,6858.0,476837],[264,0,"4号楼","381","702",69.52,52.74,6083.0,422890],[265,0,"4号楼","381","703",69.49,52.71,5708.0,396649],[266,0,"4号楼","381","704",69.49,52.71,5448.0,378582],[267,0,"4号楼","381","705",69.52,52.74,5923.0,411767],[268,0,"4号楼","381","706",69.53,52.75,6698.0,465712],[269,0,"4号楼","381","801",69.53,52.75,6868.0,477532],[270,0,"4号楼","381","802",69.52,52.74,6093.0,423585],[271,0,"4号楼","381","803",69.49,52.71,5718.64,397388],[272,0,"4号楼","381","804",69.49,52.71,5458.0,379276],[273,0,"4号楼","381","805",69.52,52.74,5933.0,412462],[274,0,"4号楼","381","806",69.53,52.75,6708.0,466407],[275,0,"4号楼","381","901",69.53,52.75,6828.0,474751],[276,0,"4号楼","381","902",69.52,52.74,6103.0,424281],[277,0,"4号楼","381","903",69.49,52.71,5728.0,398039],[278,0,"4号楼","381","904",69.49,52.71,5468.0,379971],[279,0,"4号楼","381","905",69.52,52.74,5943.0,413157],[280,0,"4号楼","381","906",69.53,52.75,6718.0,467103],[281,0,"4号楼","381","1001",69.53,52.75,6841.19,475668],[282,0,"4号楼","381","1002",69.52,52.74,6113.0,424976],[283,0,"4号楼","381","1003",69.49,52.71,5738.06,398738],[284,0,"4号楼","381","1004",69.49,52.71,5478.0,380666],[285,0,"4号楼","381","1005",69.52,52.74,5953.0,413853],[286,0,"4号楼","381","1006",69.53,52.75,6728.0,467798],[287,0,"4号楼","381","1101",69.53,52.75,6848.0,476141],[288,0,"4号楼","381","1102",69.52,52.74,6123.0,425671],[289,0,"4号楼","381","1103",69.49,52.71,5748.0,399429],[290,0,"4号楼","381","1104",69.49,52.71,5488.0,381361],[291,0,"4号楼","381","1105",69.52,52.74,5963.0,414548],[292,0,"4号楼","381","1106",69.53,52.75,6738.0,468493],[293,0,"4号楼","381","1201",69.53,52.75,6858.0,476837],[294,0,"4号楼","381","1202",69.52,52.74,6133.0,426366],[295,0,"4号楼","381","1203",69.49,52.71,5758.0,400123],[296,0,"4号楼","381","1204",69.49,52.71,5498.0,382056],[297,0,"4号楼","381","1205",69.52,52.74,5973.0,415243],[298,0,"4号楼","381","1206",69.53,52.75,6748.0,469188],[299,0,"4号楼","381","1301",69.53,52.75,6898.0,479618],[300,0,"4号楼","381","1302",69.52,52.74,6123.0,425671],[301,0,"4号楼","381","1303",69.49,52.71,5748.0,399429],[302,0,"4号楼","381","1304",69.49,52.71,5488.0,381361],[303,0,"4号楼","381","1305",69.52,52.74,5963.0,414548],[304,0,"4号楼","381","1306",69.53,52.75,6738.0,468493],[305,0,"4号楼","381","1401",69.53,52.75,6878.0,478227],[306,0,"4号楼","381","1402",69.52,52.74,6103.0,424281],[307,0,"4号楼","381","1403",69.49,52.71,5728.0,398039],[308,0,"4号楼","381","1404",69.49,52.71,5468.0,379971],[309,0,"4号楼","381","1405",69.52,52.74,5943.0,413157],[310,0,"4号楼","381","1406",69.53,52.75,6718.0,467103],[311,0,"4号楼","381","1501",69.53,52.75,6928.06,481708],[312,0,"4号楼","381","1502",69.52,52.74,6153.0,427757],[313,0,"4号楼","381","1503",69.49,52.71,5778.0,401513],[314,0,"4号楼","381","1504",69.49,52.71,5520.05,383588],[315,0,"4号楼","381","1505",69.52,52.74,5993.0,416633],[316,0,"4号楼","381","1506",69.53,52.75,6768.0,470579],[317,0,"4号楼","381","1601",69.53,52.75,6948.05,483098],[318,0,"4号楼","381","1602",69.52,52.74,6173.0,429147],[319,0,"4号楼","381","1603",69.49,52.71,5798.0,402903],[320,0,"4号楼","381","1604",69.49,52.71,5538.0,384836],[321,0,"4号楼","381","1605",69.52,52.74,6013.06,418028],[322,0,"4号楼","381","1606",69.53,52.75,6788.0,471970],[323,0,"4号楼","381","1701",69.53,52.75,6969.48,484588],[324,0,"4号楼","381","1702",69.52,52.74,6193.0,430537],[325,0,"4号楼","381","1703",69.49,52.71,5818.0,404293],[326,0,"4号楼","381","1704",69.49,52.71,5558.0,386225],[327,0,"4号楼","381","1705",69.52,52.74,6036.94,419688],[328,0,"4号楼","381","1706",69.53,52.75,6808.0,473360],[329,0,"4号楼","381","1801",69.53,52.75,6948.05,483098],[330,0,"4号楼","381","1802",69.52,52.74,6173.0,429147],[331,0,"4号楼","381","1803",69.49,52.71,5798.0,402903],[332,0,"4号楼","381","1804",69.49,52.71,5538.0,384836],[333,0,"4号楼","381","1805",69.52,52.74,6013.06,418028],[334,0,"4号楼","381","1806",69.53,52.75,6788.0,471970],[335,0,"4号楼","381","1901",69.53,52.75,7048.0,490047],[336,0,"4号楼","381","1902",69.52,52.74,6273.0,436099],[337,0,"4号楼","381","1903",69.49,52.71,5898.0,409852],[338,0,"4号楼","381","1904",69.49,52.71,5638.0,391785],[339,0,"4号楼","381","1905",69.52,52.74,6113.0,424976],[340,0,"4号楼","381","1906",69.53,52.75,6888.0,478923],[341,0,"4号楼","381","2001",69.53,52.75,7068.0,491438],[342,0,"4号楼","381","2002",69.52,52.74,6294.42,437588],[343,0,"4号楼","381","2003",69.49,52.71,5918.0,411242],[344,0,"4号楼","381","2004",69.49,52.71,5658.2,393188],[345,0,"4号楼","381","2005",69.52,52.74,6133.0,426366],[346,0,"4号楼","381","2006",69.53,52.75,6908.0,480313],[347,0,"4号楼","381","2101",69.53,52.75,7088.0,492829],[348,0,"4号楼","381","2102",69.52,52.74,6313.0,438880],[349,0,"4号楼","381","2103",69.49,52.71,5938.0,412632],[350,0,"4号楼","381","2104",69.49,52.71,5678.05,394568],[351,0,"4号楼","381","2105",69.52,52.74,6153.0,427757],[352,0,"4号楼","381","2106",69.53,52.75,6928.06,481708],[353,0,"4号楼","381","2201",69.53,52.75,7108.0,494219],[354,0,"4号楼","381","2202",69.52,52.74,6333.0,440270],[355,0,"4号楼","381","2203",69.49,52.71,5958.0,414021],[356,0,"4号楼","381","2204",69.49,52.71,5698.06,395958],[357,0,"4号楼","381","2205",69.52,52.74,6173.59,429188],[358,0,"4号楼","381","2206",69.53,52.75,6948.05,483098],[359,0,"4号楼","381","2301",69.53,52.75,6833.0,475098],[360,0,"4号楼","381","2302",69.52,52.74,6058.0,421152],[361,0,"4号楼","381","2303",69.49,52.71,5683.0,394912],[362,0,"4号楼","381","2304",69.49,52.71,5423.63,376888],[363,0,"4号楼","381","2305",69.52,52.74,5898.0,410029],[364,0,"4号楼","381","2306",69.53,52.75,6673.06,463978],[365,1,"1号楼","384","201",70.57,52.55,5279.0,372539],[366,1,"1号楼","384","202",70.57,52.55,4754.0,335490],[367,1,"1号楼","384","203",70.67,52.62,5388.0,380770],[368,1,"1号楼","384","204",69.66,51.88,6015.0,419005],[369,1,"1号楼","384","301",70.57,52.55,5536.0,390676],[370,1,"1号楼","384","302",70.57,52.55,5011.0,353626],[371,1,"1号楼","384","303",70.67,52.62,5645.0,398932],[372,1,"1号楼","384","304",69.66,51.88,6272.0,436908],[373,1,"1号楼","384","401",70.57,52.55,5756.0,406201],[374,1,"1号楼","384","402",70.57,52.55,5231.0,369152],[375,1,"1号楼","384","403",70.67,52.62,5865.54,414518],[376,1,"1号楼","384","404",69.66,51.88,6492.0,452233],[377,1,"1号楼","384","501",70.62,52.59,5821.0,411079],[378,1,"1号楼","384","502",70.62,52.59,5295.95,374000],[379,1,"1号楼","384","503",70.71,52.66,5929.0,419240],[380,1,"1号楼","384","504",70.05,52.16,6552.0,458968],[381,1,"1号楼","384","601",70.62,52.59,5831.0,411785],[382,1,"1号楼","384","602",70.62,52.59,5306.0,374710],[383,1,"1号楼","384","603",70.71,52.66,5939.0,419947],[384,1,"1号楼","384","604",70.05,52.16,6612.0,463171],[385,1,"1号楼","384","701",70.62,52.59,5841.0,412491],[386,1,"1号楼","384","702",70.62,52.59,5316.0,375416],[387,1,"1号楼","384","703",70.71,52.66,5949.48,420688],[388,1,"1号楼","384","704",70.05,52.16,6622.0,463871],[389,1,"1号楼","384","801",70.62,52.59,5851.0,413198],[390,1,"1号楼","384","802",70.62,52.59,5326.0,376122],[391,1,"1号楼","384","803",70.71,52.66,5959.0,421361],[392,1,"1号楼","384","804",70.05,52.16,6632.0,464572],[393,1,"1号楼","384","901",70.62,52.59,5860.95,413900],[394,1,"1号楼","384","902",70.62,52.59,5336.0,376828],[395,1,"1号楼","384","903",70.71,52.66,5969.0,422068],[396,1,"1号楼","384","904",70.05,52.16,6642.0,465272],[397,1,"1号楼","384","1001",70.62,52.59,5871.0,414610],[398,1,"1号楼","384","1002",70.62,52.59,5346.0,377535],[399,1,"1号楼","384","1003",70.71,52.66,5979.0,422775],[400,1,"1号楼","384","1004",70.05,52.16,6652.0,465973],[401,1,"1号楼","384","1101",71.0,52.87,5876.0,417196],[402,1,"1号楼","384","1102",71.0,52.87,5351.0,379921],[403,1,"1号楼","384","1103",71.0,52.87,5986.0,425006],[404,1,"1号楼","384","1104",70.76,52.69,6654.0,470837],[405,1,"1号楼","384","1201",71.0,52.87,5886.0,417906],[406,1,"1号楼","384","1202",71.0,52.87,5361.0,380631],[407,1,"1号楼","384","1203",71.0,52.87,5996.0,425716],[408,1,"1号楼","384","1204",70.76,52.69,6664.0,471545],[409,1,"1号楼","384","1301",71.0,52.87,5876.0,417196],[410,1,"1号楼","384","1302",71.0,52.87,5351.0,379921],[411,1,"1号楼","384","1303",71.0,52.87,5986.0,425006],[412,1,"1号楼","384","1304",70.76,52.69,6654.0,470837],[413,1,"1号楼","384","1401",71.0,52.87,5856.0,415776],[414,1,"1号楼","384","1402",71.0,52.87,5331.0,378501],[415,1,"1号楼","384","1403",71.0,52.87,5966.0,423586],[416,1,"1号楼","384","1404",70.76,52.69,6633.68,469399],[417,1,"1号楼","384","1501",71.0,52.87,5916.0,420036],[418,1,"1号楼","384","1502",71.0,52.87,5391.0,382761],[419,1,"1号楼","384","1503",71.0,52.87,6026.0,427846],[420,1,"1号楼","384","1504",70.76,52.69,6694.0,473667],[421,1,"1号楼","384","1601",71.0,52.87,5936.0,421456],[422,1,"1号楼","384","1602",71.0,52.87,5411.0,384181],[423,1,"1号楼","384","1603",71.0,52.87,6046.0,429266],[424,1,"1号楼","384","1604",70.76,52.69,6714.0,475083],[425,1,"1号楼","384","1701",71.0,52.87,5956.0,422876],[426,1,"1号楼","384","1702",71.0,52.87,5431.0,385601],[427,1,"1号楼","384","1703",71.0,52.87,6066.0,430686],[428,1,"1号楼","384","1704",70.76,52.69,6734.0,476498],[429,1,"1号楼","384","1801",71.0,52.87,5936.0,421456],[430,1,"1号楼","384","1802",71.0,52.87,5411.0,384181],[431,1,"1号楼","384","1803",71.0,52.87,6046.0,429266],[432,1,"1号楼","384","1804",70.76,52.69,6714.0,475083],[433,1,"1号楼","384","1901",71.0,52.87,6056.0,429976],[434,1,"1号楼","384","1902",71.0,52.87,5531.0,392701],[435,1,"1号楼","384","1903",71.0,52.87,6166.0,437786],[436,1,"1号楼","384","1904",70.76,52.69,6834.06,483578],[437,1,"1号楼","384","2001",71.0,52.87,6076.0,431396],[438,1,"1号楼","384","2002",71.0,52.87,5551.0,394121],[439,1,"1号楼","384","2003",71.0,52.87,6186.0,439206],[440,1,"1号楼","384","2004",70.76,52.69,6854.0,484989],[441,1,"1号楼","384","2101",71.0,52.87,6096.0,432816],[442,1,"1号楼","384","2102",71.0,52.87,5571.0,395541],[443,1,"1号楼","384","2103",71.0,52.87,6206.0,440626],[444,1,"1号楼","384","2104",70.76,52.69,6875.35,486500],[445,1,"1号楼","384","2201",71.0,52.87,6116.0,434236],[446,1,"1号楼","384","2202",71.0,52.87,5591.0,396961],[447,1,"1号楼","384","2203",71.0,52.87,6226.59,442088],[448,1,"1号楼","384","2204",70.76,52.69,6894.0,487819],[449,1,"1号楼","384","2301",71.0,52.87,6136.0,435656],[450,1,"1号楼","384","2302",71.0,52.87,5611.0,398381],[451,1,"1号楼","384","2303",71.0,52.87,6246.73,443518],[452,1,"1号楼","384","2304",70.76,52.69,6914.0,489235],[453,1,"1号楼","384","2401",71.0,52.87,6156.0,437076],[454,1,"1号楼","384","2402",71.0,52.87,5631.0,399801],[455,1,"1号楼","384","2403",71.0,52.87,6267.72,445008],[456,1,"1号楼","384","2404",70.76,52.69,6934.0,490650],[457,1,"1号楼","384","2501",71.0,52.87,6176.0,438496],[458,1,"1号楼","384","2502",71.0,52.87,5651.0,401221],[459,1,"1号楼","384","2503",71.0,52.87,6286.0,446306],[460,1,"1号楼","384","2504",70.76,52.69,6954.0,492065],[461,1,"1号楼","384","2601",71.0,52.87,6186.0,439206],[462,1,"1号楼","384","2602",71.0,52.87,5661.0,401931],[463,1,"1号楼","384","2603",71.0,52.87,6296.0,447016],[464,1,"1号楼","384","2604",70.76,52.69,6964.0,492773],[465,1,"1号楼","384","2701",71.0,52.87,6196.0,439916],[466,1,"1号楼","384","2702",71.0,52.87,5671.0,402641],[467,1,"1号楼","384","2703",71.0,52.87,6306.0,447726],[468,1,"1号楼","384","2704",70.76,52.69,6974.0,493480],[469,1,"1号楼","384","2801",71.0,52.87,6206.0,440626],[470,1,"1号楼","384","2802",71.0,52.87,5681.0,403351],[471,1,"1号楼","384","2803",71.0,52.87,6315.48,448399],[472,1,"1号楼","384","2804",70.76,52.69,6984.0,494188],[473,1,"1号楼","384","2901",71.0,52.87,6216.0,441336],[474,1,"1号楼","384","2902",71.0,52.87,5691.0,404061],[475,1,"1号楼","384","2903",71.0,52.87,6326.59,449188],[476,1,"1号楼","384","2904",70.76,52.69,6994.0,494895],[477,1,"1号楼","384","3001",71.0,52.87,5941.0,421811],[478,1,"1号楼","384","3002",71.0,52.87,5416.0,384536],[479,1,"1号楼","384","3003",71.0,52.87,6051.0,429621],[480,1,"1号楼","384","3004",70.76,52.69,6719.0,475436],[481,1,"1号楼","385","201",69.66,51.87,6175.0,430151],[482,1,"1号楼","385","202",70.67,52.63,5488.0,387837],[483,1,"1号楼","385","203",70.57,52.55,4864.0,343252],[484,1,"1号楼","385","204",70.57,52.55,5339.0,376773],[485,1,"1号楼","385","301",69.66,51.88,6432.0,448053],[486,1,"1号楼","385","302",70.67,52.62,5745.0,405999],[487,1,"1号楼","385","303",70.57,52.55,5121.0,361389],[488,1,"1号楼","385","304",70.57,52.55,5596.0,394910],[489,1,"1号楼","385","401",69.66,51.88,6652.0,463378],[490,1,"1号楼","385","402",70.67,52.62,5965.0,421547],[491,1,"1号楼","385","403",70.57,52.55,5342.04,376988],[492,1,"1号楼","385","404",70.57,52.55,5816.0,410435],[493,1,"1号楼","385","501",70.05,52.16,6712.0,470176],[494,1,"1号楼","385","502",70.71,52.66,6029.0,426311],[495,1,"1号楼","385","503",70.62,52.59,5406.0,381772],[496,1,"1号楼","385","504",70.62,52.59,5881.0,415316],[497,1,"1号楼","385","601",70.05,52.16,6722.0,470876],[498,1,"1号楼","385","602",70.71,52.66,6039.0,427018],[499,1,"1号楼","385","603",70.62,52.59,5416.0,382478],[500,1,"1号楼","385","604",70.62,52.59,5891.0,416022],[501,1,"1号楼","385","701",70.05,52.16,6732.0,471577],[502,1,"1号楼","385","702",70.71,52.66,6049.0,427725],[503,1,"1号楼","385","703",70.62,52.59,5426.05,383188],[504,1,"1号楼","385","704",70.62,52.59,5901.0,416729],[505,1,"1号楼","385","801",70.05,52.16,6742.0,472277],[506,1,"1号楼","385","802",70.71,52.66,6059.0,428432],[507,1,"1号楼","385","803",70.62,52.59,5436.0,383890],[508,1,"1号楼","385","804",70.62,52.59,5911.0,417435],[509,1,"1号楼","385","901",70.05,52.16,6752.0,472978],[510,1,"1号楼","385","902",70.71,52.66,6069.0,429139],[511,1,"1号楼","385","903",70.62,52.59,5446.0,384597],[512,1,"1号楼","385","904",70.62,52.59,5921.0,418141],[513,1,"1号楼","385","1001",70.05,52.16,6762.0,473678],[514,1,"1号楼","385","1002",70.71,52.66,6079.0,429846],[515,1,"1号楼","385","1003",70.62,52.59,5456.0,385303],[516,1,"1号楼","385","1004",70.62,52.59,5931.0,418847],[517,1,"1号楼","385","1101",70.76,52.69,6764.0,478621],[518,1,"1号楼","385","1102",71.0,52.87,6086.0,432106],[519,1,"1号楼","385","1103",71.0,52.87,5461.0,387731],[520,1,"1号楼","385","1104",71.0,52.87,5936.0,421456],[521,1,"1号楼","385","1201",70.76,52.69,6774.0,479328],[522,1,"1号楼","385","1202",71.0,52.87,6096.0,432816],[523,1,"1号楼","385","1203",71.0,52.87,5472.08,388518],[524,1,"1号楼","385","1204",71.0,52.87,5946.0,422166],[525,1,"1号楼","385","1301",70.76,52.69,6764.0,478621],[526,1,"1号楼","385","1302",71.0,52.87,6086.0,432106],[527,1,"1号楼","385","1303",71.0,52.87,5461.0,387731],[528,1,"1号楼","385","1304",71.0,52.87,5936.0,421456],[529,1,"1号楼","385","1401",70.76,52.69,6744.0,477205],[530,1,"1号楼","385","1402",71.0,52.87,6066.0,430686],[531,1,"1号楼","385","1403",71.0,52.87,5441.0,386311],[532,1,"1号楼","385","1404",71.0,52.87,5916.0,420036],[533,1,"1号楼","385","1501",70.76,52.69,6804.0,481451],[534,1,"1号楼","385","1502",71.0,52.87,6126.0,434946],[535,1,"1号楼","385","1503",71.0,52.87,5501.0,390571],[536,1,"1号楼","385","1504",71.0,52.87,5976.0,424296],[537,1,"1号楼","385","1601",70.76,52.69,6824.0,482866],[538,1,"1号楼","385","1602",71.0,52.87,6146.0,436366],[539,1,"1号楼","385","1603",71.0,52.87,5521.0,391991],[540,1,"1号楼","385","1604",71.0,52.87,5996.0,425716],[541,1,"1号楼","385","1701",70.76,52.69,6844.0,484281],[542,1,"1号楼","385","1702",71.0,52.87,6166.0,437786],[543,1,"1号楼","385","1703",71.0,52.87,5541.0,393411],[544,1,"1号楼","385","1704",71.0,52.87,6016.0,427136],[545,1,"1号楼","385","1801",70.76,52.69,6824.0,482866],[546,1,"1号楼","385","1802",71.0,52.87,6146.0,436366],[547,1,"1号楼","385","1803",71.0,52.87,5521.0,391991],[548,1,"1号楼","385","1804",71.0,52.87,5996.0,425716],[549,1,"1号楼","385","1901",70.76,52.69,6944.0,491357],[550,1,"1号楼","385","1902",71.0,52.87,6267.72,445008],[551,1,"1号楼","385","1903",71.0,52.87,5641.0,400511],[552,1,"1号楼","385","1904",71.0,52.87,6116.0,434236],[553,1,"1号楼","385","2001",70.76,52.69,6964.0,492773],[554,1,"1号楼","385","2002",71.0,52.87,6286.0,446306],[555,1,"1号楼","385","2003",71.0,52.87,5661.0,401931],[556,1,"1号楼","385","2004",71.0,52.87,6136.0,435656],[557,1,"1号楼","385","2101",70.76,52.69,6984.0,494188],[558,1,"1号楼","385","2102",71.0,52.87,6306.0,447726],[559,1,"1号楼","385","2103",71.0,52.87,5681.0,403351],[560,1,"1号楼","385","2104",71.0,52.87,6156.0,437076],[561,1,"1号楼","385","2201",70.76,52.69,7004.0,495603],[562,1,"1号楼","385","2202",71.0,52.87,6326.59,449188],[563,1,"1号楼","385","2203",71.0,52.87,5701.0,404771],[564,1,"1号楼","385","2204",71.0,52.87,6176.0,438496],[565,1,"1号楼","385","2301",70.76,52.69,7024.0,497018],[566,1,"1号楼","385","2302",71.0,52.87,6346.0,450566],[567,1,"1号楼","385","2303",71.0,52.87,5721.0,406191],[568,1,"1号楼","385","2304",71.0,52.87,6196.0,439916],[569,1,"1号楼","385","2401",70.76,52.69,7044.0,498433],[570,1,"1号楼","385","2402",71.0,52.87,6366.0,451986],[571,1,"1号楼","385","2403",71.0,52.87,5741.0,407611],[572,1,"1号楼","385","2404",71.0,52.87,6216.0,441336],[573,1,"1号楼","385","2501",70.76,52.69,7064.71,499899],[574,1,"1号楼","385","2502",71.0,52.87,6386.0,453406],[575,1,"1号楼","385","2503",71.0,52.87,5761.0,409031],[576,1,"1号楼","385","2504",71.0,52.87,6236.0,442756],[577,1,"1号楼","385","2601",70.76,52.69,7074.0,500556],[578,1,"1号楼","385","2602",71.0,52.87,6396.0,454116],[579,1,"1号楼","385","2603",71.0,52.87,5771.0,409741],[580,1,"1号楼","385","2604",71.0,52.87,6246.73,443518],[581,1,"1号楼","385","2701",70.76,52.69,7084.06,501268],[582,1,"1号楼","385","2702",71.0,52.87,6406.0,454826],[583,1,"1号楼","385","2703",71.0,52.87,5781.0,410451],[584,1,"1号楼","385","2704",71.0,52.87,6253.51,443999],[585,1,"1号楼","385","2801",70.76,52.69,7094.0,501971],[586,1,"1号楼","385","2802",71.0,52.87,6416.0,455536],[587,1,"1号楼","385","2803",71.0,52.87,5791.0,411161],[588,1,"1号楼","385","2804",71.0,52.87,6267.72,445008],[589,1,"1号楼","385","2901",70.76,52.69,7104.0,502679],[590,1,"1号楼","385","2902",71.0,52.87,6426.0,456246],[591,1,"1号楼","385","2903",71.0,52.87,5801.0,411871],[592,1,"1号楼","385","2904",71.0,52.87,6276.0,445596],[593,1,"1号楼","385","3001",70.76,52.69,6829.0,483220],[594,1,"1号楼","385","3002",71.0,52.87,6151.0,436721],[595,1,"1号楼","385","3003",71.0,52.87,5526.0,392346],[596,1,"1号楼","385","3004",71.0,52.87,6001.0,426071],[597,1,"2号楼","386","201",70.61,52.55,5360.0,378470],[598,1,"2号楼","386","202",70.61,52.55,4835.0,341399],[599,1,"2号楼","386","203",70.7,52.62,5469.0,386658],[600,1,"2号楼","386","204",69.71,51.88,5944.61,414399],[601,1,"2号楼","386","301",70.61,52.55,5617.0,396616],[602,1,"2号楼","386","302",70.61,52.55,5092.0,359546],[603,1,"2号楼","386","303",70.7,52.62,5726.0,404828],[604,1,"2号楼","386","304",69.71,51.88,6302.0,439312],[605,1,"2号楼","386","401",70.61,52.55,5837.0,412151],[606,1,"2号楼","386","402",70.61,52.55,5312.0,375080],[607,1,"2号楼","386","403",70.7,52.62,5946.0,420382],[608,1,"2号楼","386","404",69.71,51.88,6572.06,458138],[609,1,"2号楼","386","501",70.65,52.59,5901.0,416906],[610,1,"2号楼","386","502",70.65,52.59,5377.04,379888],[611,1,"2号楼","386","503",70.75,52.66,6010.0,425208],[612,1,"2号楼","386","504",70.09,52.17,6633.0,464907],[613,1,"2号楼","386","601",70.65,52.59,5911.0,417612],[614,1,"2号楼","386","602",70.65,52.59,5386.0,380521],[615,1,"2号楼","386","603",70.75,52.66,6020.0,425915],[616,1,"2号楼","386","604",70.09,52.17,6693.0,469112],[617,1,"2号楼","386","701",70.65,52.59,5921.0,418319],[618,1,"2号楼","386","702",70.65,52.59,5396.0,381227],[619,1,"2号楼","386","703",70.75,52.66,6030.0,426623],[620,1,"2号楼","386","704",70.09,52.17,6703.0,469813],[621,1,"2号楼","386","801",70.65,52.59,5931.0,419025],[622,1,"2号楼","386","802",70.65,52.59,5406.06,381938],[623,1,"2号楼","386","803",70.75,52.66,6040.0,427330],[624,1,"2号楼","386","804",70.09,52.17,6714.05,470588],[625,1,"2号楼","386","901",70.65,52.59,5941.0,419732],[626,1,"2号楼","386","902",70.65,52.59,5416.0,382640],[627,1,"2号楼","386","903",70.75,52.66,6050.0,428038],[628,1,"2号楼","386","904",70.09,52.17,6723.0,471215],[629,1,"2号楼","386","1001",70.65,52.59,5951.0,420438],[630,1,"2号楼","386","1002",70.65,52.59,5426.0,383347],[631,1,"2号楼","386","1003",70.75,52.66,6060.0,428745],[632,1,"2号楼","386","1004",70.09,52.17,6733.0,471916],[633,1,"2号楼","386","1101",71.04,52.87,5957.0,423185],[634,1,"2号楼","386","1102",71.04,52.87,5432.0,385889],[635,1,"2号楼","386","1103",71.04,52.87,6067.0,431000],[636,1,"2号楼","386","1104",70.8,52.7,6734.0,476767],[637,1,"2号楼","386","1201",71.04,52.87,5967.0,423896],[638,1,"2号楼","386","1202",71.04,52.87,5442.0,386600],[639,1,"2号楼","386","1203",71.04,52.87,6077.0,431710],[640,1,"2号楼","386","1204",70.8,52.7,6744.0,477475],[641,1,"2号楼","386","1301",71.04,52.87,5957.0,423185],[642,1,"2号楼","386","1302",71.04,52.87,5432.0,385889],[643,1,"2号楼","386","1303",71.04,52.87,6067.0,431000],[644,1,"2号楼","386","1304",70.8,52.7,6734.0,476767],[645,1,"2号楼","386","1401",71.04,52.87,5937.05,421768],[646,1,"2号楼","386","1402",71.04,52.87,5413.4,384568],[647,1,"2号楼","386","1403",71.04,52.87,6047.0,429579],[648,1,"2号楼","386","1404",70.8,52.7,6714.0,475351],[649,1,"2号楼","386","1501",71.04,52.87,5997.0,426027],[650,1,"2号楼","386","1502",71.04,52.87,5472.0,388731],[651,1,"2号楼","386","1503",71.04,52.87,6107.0,433841],[652,1,"2号楼","386","1504",70.8,52.7,6774.0,479599],[653,1,"2号楼","386","1601",71.04,52.87,6017.99,427518],[654,1,"2号楼","386","1602",71.04,52.87,5492.0,390152],[655,1,"2号楼","386","1603",71.04,52.87,6127.0,435262],[656,1,"2号楼","386","1604",70.8,52.7,6794.0,481015],[657,1,"2号楼","386","1701",71.04,52.87,6037.0,428868],[658,1,"2号楼","386","1702",71.04,52.87,5512.0,391572],[659,1,"2号楼","386","1703",71.04,52.87,6147.0,436683],[660,1,"2号楼","386","1704",70.8,52.7,6814.0,482431],[661,1,"2号楼","386","1801",71.04,52.87,6017.99,427518],[662,1,"2号楼","386","1802",71.04,52.87,5492.0,390152],[663,1,"2号楼","386","1803",71.04,52.87,6127.0,435262],[664,1,"2号楼","386","1804",70.8,52.7,6794.0,481015],[665,1,"2号楼","386","1901",71.04,52.87,6137.0,435972],[666,1,"2号楼","386","1902",71.04,52.87,5612.0,398676],[667,1,"2号楼","386","1903",71.04,52.87,6247.0,443787],[668,1,"2号楼","386","1904",70.8,52.7,6914.0,489511],[669,1,"2号楼","386","2001",71.04,52.87,6157.0,437393],[670,1,"2号楼","386","2002",71.04,52.87,5632.0,400097],[671,1,"2号楼","386","2003",71.04,52.87,6267.0,445208],[672,1,"2号楼","386","2004",70.8,52.7,6934.0,490927],[673,1,"2号楼","386","2101",71.04,52.87,6178.04,438888],[674,1,"2号楼","386","2102",71.04,52.87,5652.0,401518],[675,1,"2号楼","386","2103",71.04,52.87,6287.0,446628],[676,1,"2号楼","386","2104",70.8,52.7,6954.0,492343],[677,1,"2号楼","386","2201",71.04,52.87,6197.0,440235],[678,1,"2号楼","386","2202",71.04,52.87,5672.0,402939],[679,1,"2号楼","386","2203",71.04,52.87,6307.55,448088],[680,1,"2号楼","386","2204",70.8,52.7,6974.0,493759],[681,1,"2号楼","386","2301",71.04,52.87,6217.0,441656],[682,1,"2号楼","386","2302",71.04,52.87,5692.0,404360],[683,1,"2号楼","386","2303",71.04,52.87,6327.67,449518],[684,1,"2号楼","386","2304",70.8,52.7,6994.0,495175],[685,1,"2号楼","386","2401",71.04,52.87,6237.0,443076],[686,1,"2号楼","386","2402",71.04,52.87,5712.0,405780],[687,1,"2号楼","386","2403",71.04,52.87,6347.0,450891],[688,1,"2号楼","386","2404",70.8,52.7,7014.0,496591],[689,1,"2号楼","386","2501",71.04,52.87,6259.99,444710],[690,1,"2号楼","386","2502",71.04,52.87,5732.0,407201],[691,1,"2号楼","386","2503",71.04,52.87,6367.0,452312],[692,1,"2号楼","386","2504",70.8,52.7,7034.0,498007],[693,1,"2号楼","386","2601",71.04,52.87,6267.0,445208],[694,1,"2号楼","386","2602",71.04,52.87,5742.0,407912],[695,1,"2号楼","386","2603",71.04,52.87,6377.0,453022],[696,1,"2号楼","386","2604",70.8,52.7,7044.0,498715],[697,1,"2号楼","386","2701",71.04,52.87,6277.0,445918],[698,1,"2号楼","386","2702",71.04,52.87,5752.0,408622],[699,1,"2号楼","386","2703",71.04,52.87,6387.0,453732],[700,1,"2号楼","386","2704",70.8,52.7,7054.0,499423],[701,1,"2号楼","386","2801",71.04,52.87,6287.0,446628],[702,1,"2号楼","386","2802",71.04,52.87,5762.0,409332],[703,1,"2号楼","386","2803",71.04,52.87,6398.06,454518],[704,1,"2号楼","386","2804",70.8,52.7,7064.0,500131],[705,1,"2号楼","386","2901",71.04,52.87,6297.0,447339],[706,1,"2号楼","386","2902",71.04,52.87,5772.0,410043],[707,1,"2号楼","386","2903",71.04,52.87,6407.0,455153],[708,1,"2号楼","386","2904",70.8,52.7,7074.0,500839],[709,1,"2号楼","386","3001",71.04,52.87,6022.0,427803],[710,1,"2号楼","386","3002",71.04,52.87,5497.0,390507],[711,1,"2号楼","386","3003",71.04,52.87,6132.0,435617],[712,1,"2号楼","386","3004",70.8,52.7,6799.0,481369],[713,1,"2号楼","387","201",69.71,51.88,6405.37,446518],[714,1,"2号楼","387","202",70.7,52.62,5569.0,393728],[715,1,"2号楼","387","203",70.61,52.55,4945.0,349166],[716,1,"2号楼","387","204",70.61,52.55,5420.0,382706],[717,1,"2号楼","387","301",69.71,51.88,6661.87,464399],[718,1,"2号楼","387","302",70.7,52.62,5826.0,411898],[719,1,"2号楼","387","303",70.61,52.55,5202.0,367313],[720,1,"2号楼","387","304",70.61,52.55,5677.0,400853],[721,1,"2号楼","387","401",69.71,51.88,6882.63,479788],[722,1,"2号楼","387","402",70.7,52.62,6046.0,427452],[723,1,"2号楼","387","403",70.61,52.55,5422.0,382847],[724,1,"2号楼","387","404",70.61,52.55,5897.0,416387],[725,1,"2号楼","387","501",70.09,52.17,6943.0,486635],[726,1,"2号楼","387","502",70.75,52.66,6110.0,432283],[727,1,"2号楼","387","503",70.65,52.59,5486.0,387586],[728,1,"2号楼","387","504",70.65,52.59,5961.0,421145],[729,1,"2号楼","387","601",70.09,52.17,6953.0,487336],[730,1,"2号楼","387","602",70.75,52.66,6120.0,432990],[731,1,"2号楼","387","603",70.65,52.59,5496.0,388292],[732,1,"2号楼","387","604",70.65,52.59,5971.0,421851],[733,1,"2号楼","387","701",70.09,52.17,6963.0,488037],[734,1,"2号楼","387","702",70.75,52.66,6130.0,433698],[735,1,"2号楼","387","703",70.65,52.59,5506.0,388999],[736,1,"2号楼","387","704",70.65,52.59,5981.0,422558],[737,1,"2号楼","387","801",70.09,52.17,6973.0,488738],[738,1,"2号楼","387","802",70.75,52.66,6139.9,434398],[739,1,"2号楼","387","803",70.65,52.59,5516.0,389705],[740,1,"2号楼","387","804",70.65,52.59,5991.05,423268],[741,1,"2号楼","387","901",70.09,52.17,6983.0,489438],[742,1,"2号楼","387","902",70.75,52.66,6150.0,435113],[743,1,"2号楼","387","903",70.65,52.59,5526.0,390412],[744,1,"2号楼","387","904",70.65,52.59,6001.0,423971],[745,1,"2号楼","387","1001",70.09,52.17,6993.0,490139],[746,1,"2号楼","387","1002",70.75,52.66,6160.0,435820],[747,1,"2号楼","387","1003",70.65,52.59,5536.0,391118],[748,1,"2号楼","387","1004",70.65,52.59,6011.0,424677],[749,1,"2号楼","387","1101",70.8,52.7,6994.0,495175],[750,1,"2号楼","387","1102",71.04,52.87,6166.95,438100],[751,1,"2号楼","387","1103",71.04,52.87,5541.95,393700],[752,1,"2号楼","387","1104",71.04,52.87,6017.99,427518],[753,1,"2号楼","387","1201",70.8,52.7,7004.0,495883],[754,1,"2号楼","387","1202",71.04,52.87,6178.04,438888],[755,1,"2号楼","387","1203",71.04,52.87,5553.46,394518],[756,1,"2号楼","387","1204",71.04,52.87,6027.0,428158],[757,1,"2号楼","387","1301",70.8,52.7,6994.0,495175],[758,1,"2号楼","387","1302",71.04,52.87,6166.95,438100],[759,1,"2号楼","387","1303",71.04,52.87,5541.95,393700],[760,1,"2号楼","387","1304",71.04,52.87,6017.99,427518],[761,1,"2号楼","387","1401",70.8,52.7,6974.0,493759],[762,1,"2号楼","387","1402",71.04,52.87,6147.0,436683],[763,1,"2号楼","387","1403",71.04,52.87,5522.0,392283],[764,1,"2号楼","387","1404",71.04,52.87,5997.0,426027],[765,1,"2号楼","387","1501",70.8,52.7,7034.0,498007],[766,1,"2号楼","387","1502",71.04,52.87,6207.6,440988],[767,1,"2号楼","387","1503",71.04,52.87,5582.0,396545],[768,1,"2号楼","387","1504",71.04,52.87,6057.0,430289],[769,1,"2号楼","387","1601",70.8,52.7,7054.0,499423],[770,1,"2号楼","387","1602",71.04,52.87,6227.0,442366],[771,1,"2号楼","387","1603",71.04,52.87,5602.0,397966],[772,1,"2号楼","387","1604",71.04,52.87,6077.0,431710],[773,1,"2号楼","387","1701",70.8,52.7,7074.0,500839],[774,1,"2号楼","387","1702",71.04,52.87,6247.0,443787],[775,1,"2号楼","387","1703",71.04,52.87,5622.0,399387],[776,1,"2号楼","387","1704",71.04,52.87,6097.0,433131],[777,1,"2号楼","387","1801",70.8,52.7,7054.0,499423],[778,1,"2号楼","387","1802",71.04,52.87,6227.0,442366],[779,1,"2号楼","387","1803",71.04,52.87,5602.0,397966],[780,1,"2号楼","387","1804",71.04,52.87,6077.0,431710],[781,1,"2号楼","387","1901",70.8,52.7,7174.0,507919],[782,1,"2号楼","387","1902",71.04,52.87,6347.0,450891],[783,1,"2号楼","387","1903",71.04,52.87,5722.0,406491],[784,1,"2号楼","387","1904",71.04,52.87,6197.0,440235],[785,1,"2号楼","387","2001",70.8,52.7,7194.0,509335],[786,1,"2号楼","387","2002",71.04,52.87,6367.0,452312],[787,1,"2号楼","387","2003",71.04,52.87,5742.0,407912],[788,1,"2号楼","387","2004",71.04,52.87,6217.0,441656],[789,1,"2号楼","387","2101",70.8,52.7,7214.0,510751],[790,1,"2号楼","387","2102",71.04,52.87,6387.0,453732],[791,1,"2号楼","387","2103",71.04,52.87,5762.0,409332],[792,1,"2号楼","387","2104",71.04,52.87,6237.0,443076],[793,1,"2号楼","387","2201",70.8,52.7,7234.0,512167],[794,1,"2号楼","387","2202",71.04,52.87,6407.0,455153],[795,1,"2号楼","387","2203",71.04,52.87,5782.0,410753],[796,1,"2号楼","387","2204",71.04,52.87,6259.99,444710],[797,1,"2号楼","387","2301",70.8,52.7,7254.0,513583],[798,1,"2号楼","387","2302",71.04,52.87,6428.32,456668],[799,1,"2号楼","387","2303",71.04,52.87,5802.06,412178],[800,1,"2号楼","387","2304",71.04,52.87,6277.0,445918],[801,1,"2号楼","387","2401",70.8,52.7,7274.0,514999],[802,1,"2号楼","387","2402",71.04,52.87,6447.0,457995],[803,1,"2号楼","387","2403",71.04,52.87,5822.0,413595],[804,1,"2号楼","387","2404",71.04,52.87,6297.0,447339],[805,1,"2号楼","387","2501",70.8,52.7,7294.0,516415],[806,1,"2号楼","387","2502",71.04,52.87,6467.0,459416],[807,1,"2号楼","387","2503",71.04,52.87,5842.0,415016],[808,1,"2号楼","387","2504",71.04,52.87,6317.0,448760],[809,1,"2号楼","387","2601",70.8,52.7,7304.0,517123],[810,1,"2号楼","387","2602",71.04,52.87,6477.0,460126],[811,1,"2号楼","387","2603",71.04,52.87,5852.0,415726],[812,1,"2号楼","387","2604",71.04,52.87,6327.67,449518],[813,1,"2号楼","387","2701",70.8,52.7,7314.0,517831],[814,1,"2号楼","387","2702",71.04,52.87,6487.0,460836],[815,1,"2号楼","387","2703",71.04,52.87,5862.0,416436],[816,1,"2号楼","387","2704",71.04,52.87,6337.0,450180],[817,1,"2号楼","387","2801",70.8,52.7,7324.0,518539],[818,1,"2号楼","387","2802",71.04,52.87,6497.0,461547],[819,1,"2号楼","387","2803",71.04,52.87,5872.0,417147],[820,1,"2号楼","387","2804",71.04,52.87,6347.0,450891],[821,1,"2号楼","387","2901",70.8,52.7,7334.58,519288],[822,1,"2号楼","387","2902",71.04,52.87,6507.0,462257],[823,1,"2号楼","387","2903",71.04,52.87,5882.0,417857],[824,1,"2号楼","387","2904",71.04,52.87,6357.0,451601],[825,1,"2号楼","387","3001",70.8,52.7,7059.0,499777],[826,1,"2号楼","387","3002",71.04,52.87,6232.0,442721],[827,1,"2号楼","387","3003",71.04,52.87,5607.0,398321],[828,1,"2号楼","387","3004",71.04,52.87,6082.0,432065],[829,1,"3号楼","388","201",68.94,52.33,6413.0,442112],[830,1,"3号楼","388","202",69.57,52.82,5580.0,388201],[831,1,"3号楼","388","203",69.48,52.75,4856.0,337395],[832,1,"3号楼","388","204",69.48,52.75,5096.0,354070],[833,1,"3号楼","388","205",69.57,52.82,5370.0,373591],[834,1,"3号楼","388","206",68.94,52.33,6454.89,445000],[835,1,"3号楼","388","301",68.94,52.33,6570.0,452936],[836,1,"3号楼","388","302",69.57,52.82,5837.0,406080],[837,1,"3号楼","388","303",69.48,52.75,5113.0,355251],[838,1,"3号楼","388","304",69.48,52.75,5353.0,371926],[839,1,"3号楼","388","305",69.57,52.82,5627.0,391470],[840,1,"3号楼","388","306",68.94,52.33,6483.88,446999],[841,1,"3号楼","388","401",68.94,52.33,6820.0,470171],[842,1,"3号楼","388","402",69.57,52.82,6057.0,421385],[843,1,"3号楼","388","403",69.48,52.75,5333.0,370537],[844,1,"3号楼","388","404",69.48,52.75,5573.0,387212],[845,1,"3号楼","388","405",69.57,52.82,5847.0,406776],[846,1,"3号楼","388","406",68.94,52.33,6580.0,453625],[847,1,"3号楼","388","501",68.94,52.33,6885.0,474652],[848,1,"3号楼","388","502",69.57,52.82,6122.0,425908],[849,1,"3号楼","388","503",69.48,52.75,5398.0,375053],[850,1,"3号楼","388","504",69.48,52.75,5638.0,391728],[851,1,"3号楼","388","505",69.57,52.82,5912.0,411298],[852,1,"3号楼","388","506",68.94,52.33,6645.0,458106],[853,1,"3号楼","388","601",68.94,52.33,6915.0,476720],[854,1,"3号楼","388","602",69.57,52.82,6132.0,426603],[855,1,"3号楼","388","603",69.48,52.75,5458.0,379222],[856,1,"3号楼","388","604",69.48,52.75,5698.0,395897],[857,1,"3号楼","388","605",69.57,52.82,5972.0,415472],[858,1,"3号楼","388","606",68.94,52.33,6655.0,458796],[859,1,"3号楼","388","701",69.52,52.78,6918.0,480939],[860,1,"3号楼","388","702",69.68,52.9,6141.0,427905],[861,1,"3号楼","388","703",69.68,52.9,5466.0,380871],[862,1,"3号楼","388","704",69.68,52.9,5706.06,397598],[863,1,"3号楼","388","705",69.68,52.9,5981.0,416756],[864,1,"3号楼","388","706",69.52,52.78,6658.06,462868],[865,1,"3号楼","388","801",69.52,52.78,6928.0,481635],[866,1,"3号楼","388","802",69.68,52.9,6151.0,428602],[867,1,"3号楼","388","803",69.68,52.9,5476.0,381568],[868,1,"3号楼","388","804",69.68,52.9,5716.0,398291],[869,1,"3号楼","388","805",69.68,52.9,5991.0,417453],[870,1,"3号楼","388","806",69.52,52.78,6668.0,463559],[871,1,"3号楼","388","901",69.52,52.78,6938.0,482330],[872,1,"3号楼","388","902",69.68,52.9,6161.0,429298],[873,1,"3号楼","388","903",69.68,52.9,5486.05,382268],[874,1,"3号楼","388","904",69.68,52.9,5726.0,398988],[875,1,"3号楼","388","905",69.68,52.9,6001.0,418150],[876,1,"3号楼","388","906",69.52,52.78,6678.0,464255],[877,1,"3号楼","388","1001",69.52,52.78,6948.0,483025],[878,1,"3号楼","388","1002",69.68,52.9,6171.0,429995],[879,1,"3号楼","388","1003",69.68,52.9,5496.0,382961],[880,1,"3号楼","388","1004",69.68,52.9,5736.05,399688],[881,1,"3号楼","388","1005",69.68,52.9,6011.0,418846],[882,1,"3号楼","388","1006",69.52,52.78,6688.0,464950],[883,1,"3号楼","388","1101",69.52,52.78,6958.0,483720],[884,1,"3号楼","388","1102",69.68,52.9,6181.0,430692],[885,1,"3号楼","388","1103",69.68,52.9,5506.0,383658],[886,1,"3号楼","388","1104",69.68,52.9,5746.0,400381],[887,1,"3号楼","388","1105",69.68,52.9,6021.0,419543],[888,1,"3号楼","388","1106",69.52,52.78,6698.0,465645],[889,1,"3号楼","388","1201",69.52,52.78,6969.48,484518],[890,1,"3号楼","388","1202",69.68,52.9,6191.0,431389],[891,1,"3号楼","388","1203",69.68,52.9,5516.0,384355],[892,1,"3号楼","388","1204",69.68,52.9,5756.0,401078],[893,1,"3号楼","388","1205",69.68,52.9,6031.0,420240],[894,1,"3号楼","388","1206",69.52,52.78,6708.0,466340],[895,1,"3号楼","388","1301",69.52,52.78,6958.0,483720],[896,1,"3号楼","388","1302",69.68,52.9,6181.0,430692],[897,1,"3号楼","388","1303",69.68,52.9,5506.0,383658],[898,1,"3号楼","388","1304",69.68,52.9,5746.0,400381],[899,1,"3号楼","388","1305",69.68,52.9,6021.0,419543],[900,1,"3号楼","388","1306",69.52,52.78,6698.0,465645],[901,1,"3号楼","388","1401",69.52,52.78,6938.0,482330],[902,1,"3号楼","388","1402",69.68,52.9,6161.0,429298],[903,1,"3号楼","388","1403",69.68,52.9,5486.05,382268],[904,1,"3号楼","388","1404",69.68,52.9,5726.0,398988],[905,1,"3号楼","388","1405",69.68,52.9,6001.0,418150],[906,1,"3号楼","388","1406",69.52,52.78,6678.0,464255],[907,1,"3号楼","388","1501",69.52,52.78,6988.0,485806],[908,1,"3号楼","388","1502",69.68,52.9,6211.0,432782],[909,1,"3号楼","388","1503",69.68,52.9,5536.0,385748],[910,1,"3号楼","388","1504",69.68,52.9,5776.0,402472],[911,1,"3号楼","388","1505",69.68,52.9,6051.06,421638],[912,1,"3号楼","388","1506",69.52,52.78,6728.0,467731],[913,1,"3号楼","388","1601",69.52,52.78,7008.0,487196],[914,1,"3号楼","388","1602",69.68,52.9,6231.0,434176],[915,1,"3号楼","388","1603",69.68,52.9,5556.0,387142],[916,1,"3号楼","388","1604",69.68,52.9,5796.0,403865],[917,1,"3号楼","388","1605",69.68,52.9,6071.0,423027],[918,1,"3号楼","388","1606",69.52,52.78,6748.0,469121],[919,1,"3号楼","388","1701",69.52,52.78,7028.0,488587],[920,1,"3号楼","388","1702",69.68,52.9,6251.0,435570],[921,1,"3号楼","388","1703",69.68,52.9,5576.0,388536],[922,1,"3号楼","388","1704",69.68,52.9,5816.0,405259],[923,1,"3号楼","388","1705",69.68,52.9,6092.54,424528],[924,1,"3号楼","388","1706",69.52,52.78,6768.0,470511],[925,1,"3号楼","388","1801",69.52,52.78,7008.0,487196],[926,1,"3号楼","388","1802",69.68,52.9,6231.0,434176],[927,1,"3号楼","388","1803",69.68,52.9,5556.0,387142],[928,1,"3号楼","388","1804",69.68,52.9,5796.0,403865],[929,1,"3号楼","388","1805",69.68,52.9,6071.0,423027],[930,1,"3号楼","388","1806",69.52,52.78,6748.0,469121],[931,1,"3号楼","388","1901",69.52,52.78,7108.0,494148],[932,1,"3号楼","388","1902",69.68,52.9,6331.63,441188],[933,1,"3号楼","388","1903",69.68,52.9,5656.0,394110],[934,1,"3号楼","388","1904",69.68,52.9,5896.0,410833],[935,1,"3号楼","388","1905",69.68,52.9,6171.0,429995],[936,1,"3号楼","388","1906",69.52,52.78,6848.0,476073],[937,1,"3号楼","388","2001",69.52,52.78,7128.0,495539],[938,1,"3号楼","388","2002",69.68,52.9,6351.0,442538],[939,1,"3号楼","388","2003",69.68,52.9,5675.95,395500],[940,1,"3号楼","388","2004",69.68,52.9,5916.0,412227],[941,1,"3号楼","388","2005",69.68,52.9,6191.0,431389],[942,1,"3号楼","388","2006",69.52,52.78,6868.0,477463],[943,1,"3号楼","388","2101",69.52,52.78,7148.0,496929],[944,1,"3号楼","388","2102",69.68,52.9,6371.0,443931],[945,1,"3号楼","388","2103",69.68,52.9,5696.0,396897],[946,1,"3号楼","388","2104",69.68,52.9,5936.0,413620],[947,1,"3号楼","388","2105",69.68,52.9,6211.0,432782],[948,1,"3号楼","388","2106",69.52,52.78,6888.06,478858],[949,1,"3号楼","388","2201",69.52,52.78,7168.0,498319],[950,1,"3号楼","388","2202",69.68,52.9,6391.0,445325],[951,1,"3号楼","388","2203",69.68,52.9,5716.0,398291],[952,1,"3号楼","388","2204",69.68,52.9,5956.06,415018],[953,1,"3号楼","388","2205",69.68,52.9,6231.0,434176],[954,1,"3号楼","388","2206",69.52,52.78,6908.63,480288],[955,1,"3号楼","388","2301",69.52,52.78,7188.0,499710],[956,1,"3号楼","388","2302",69.68,52.9,6411.0,446718],[957,1,"3号楼","388","2303",69.68,52.9,5736.05,399688],[958,1,"3号楼","388","2304",69.68,52.9,5976.0,416408],[959,1,"3号楼","388","2305",69.68,52.9,6251.0,435570],[960,1,"3号楼","388","2306",69.52,52.78,6928.0,481635],[961,1,"3号楼","388","2401",69.52,52.78,6913.0,480592],[962,1,"3号楼","388","2402",69.68,52.9,6136.0,427556],[963,1,"3号楼","388","2403",69.68,52.9,5461.0,380522],[964,1,"3号楼","388","2404",69.68,52.9,5701.0,397246],[965,1,"3号楼","388","2405",69.68,52.9,5976.0,416408],[966,1,"3号楼","388","2406",69.52,52.78,6653.0,462517],[967,1,"4号楼","389","201",69.02,52.33,6522.0,450148],[968,1,"4号楼","389","202",69.64,52.8,5639.0,392700],[969,1,"4号楼","389","203",69.55,52.73,4965.0,345316],[970,1,"4号楼","389","204",69.55,52.73,5205.0,362008],[971,1,"4号楼","389","205",69.64,52.8,5479.0,381558],[972,1,"4号楼","389","206",69.02,52.33,6162.0,425301],[973,1,"4号楼","389","301",69.02,52.33,6779.0,467887],[974,1,"4号楼","389","302",69.64,52.8,5896.0,410597],[975,1,"4号楼","389","303",69.55,52.73,5222.0,363190],[976,1,"4号楼","389","304",69.55,52.73,5462.0,379882],[977,1,"4号楼","389","305",69.64,52.8,5736.0,399455],[978,1,"4号楼","389","306",69.02,52.33,6419.0,443039],[979,1,"4号楼","389","401",69.02,52.33,6999.0,483071],[980,1,"4号楼","389","402",69.64,52.8,6116.0,425918],[981,1,"4号楼","389","403",69.55,52.73,5442.0,378491],[982,1,"4号楼","389","404",69.55,52.73,5682.0,395183],[983,1,"4号楼","389","405",69.64,52.8,5956.0,414776],[984,1,"4号楼","389","406",69.02,52.33,6639.06,458228],[985,1,"4号楼","389","501",69.02,52.33,7064.0,487557],[986,1,"4号楼","389","502",69.64,52.8,6181.19,430458],[987,1,"4号楼","389","503",69.55,52.73,5507.0,383012],[988,1,"4号楼","389","504",69.55,52.73,5746.94,399700],[989,1,"4号楼","389","505",69.64,52.8,6021.0,419302],[990,1,"4号楼","389","506",69.02,52.33,6704.0,462710],[991,1,"4号楼","389","601",69.02,52.33,7074.0,488247],[992,1,"4号楼","389","602",69.64,52.8,6191.0,431141],[993,1,"4号楼","389","603",69.55,52.73,5517.0,383707],[994,1,"4号楼","389","604",69.55,52.73,5757.0,400399],[995,1,"4号楼","389","605",69.64,52.8,6031.0,419999],[996,1,"4号楼","389","606",69.02,52.33,6814.0,470302],[997,1,"4号楼","389","701",69.61,52.78,7077.0,492630],[998,1,"4号楼","389","702",69.82,52.94,6199.05,432818],[999,1,"4号楼","389","703",69.69,52.84,5526.0,385107],[1000,1,"4号楼","389","704",69.75,52.89,5765.0,402109],[1001,1,"4号楼","389","705",69.75,52.89,6040.0,421290],[1002,1,"4号楼","389","706",69.61,52.78,6817.0,474531],[1003,1,"4号楼","389","801",69.61,52.78,7087.0,493326],[1004,1,"4号楼","389","802",69.82,52.94,6209.0,433512],[1005,1,"4号楼","389","803",69.69,52.84,5535.94,385800],[1006,1,"4号楼","389","804",69.75,52.89,5775.0,402806],[1007,1,"4号楼","389","805",69.75,52.89,6050.0,421988],[1008,1,"4号楼","389","806",69.61,52.78,6827.0,475227],[1009,1,"4号楼","389","901",69.61,52.78,7097.0,494022],[1010,1,"4号楼","389","902",69.82,52.94,6219.0,434211],[1011,1,"4号楼","389","903",69.69,52.84,5546.0,386501],[1012,1,"4号楼","389","904",69.75,52.89,5784.95,403500],[1013,1,"4号楼","389","905",69.75,52.89,6060.0,422685],[1014,1,"4号楼","389","906",69.61,52.78,6837.06,475928],[1015,1,"4号楼","389","1001",69.61,52.78,7107.0,494718],[1016,1,"4号楼","389","1002",69.82,52.94,6229.0,434909],[1017,1,"4号楼","389","1003",69.69,52.84,5556.0,387198],[1018,1,"4号楼","389","1004",69.75,52.89,5795.0,404201],[1019,1,"4号楼","389","1005",69.75,52.89,6070.0,423383],[1020,1,"4号楼","389","1006",69.61,52.78,6847.0,476620],[1021,1,"4号楼","389","1101",69.61,52.78,7116.78,495399],[1022,1,"4号楼","389","1102",69.82,52.94,6239.0,435607],[1023,1,"4号楼","389","1103",69.69,52.84,5566.0,387895],[1024,1,"4号楼","389","1104",69.75,52.89,5805.0,404899],[1025,1,"4号楼","389","1105",69.75,52.89,6080.0,424080],[1026,1,"4号楼","389","1106",69.61,52.78,6857.0,477316],[1027,1,"4号楼","389","1201",69.61,52.78,7127.0,496110],[1028,1,"4号楼","389","1202",69.82,52.94,6249.0,436305],[1029,1,"4号楼","389","1203",69.69,52.84,5576.0,388591],[1030,1,"4号楼","389","1204",69.75,52.89,5815.0,405596],[1031,1,"4号楼","389","1205",69.75,52.89,6090.0,424778],[1032,1,"4号楼","389","1206",69.61,52.78,6867.0,478012],[1033,1,"4号楼","389","1301",69.61,52.78,7116.78,495399],[1034,1,"4号楼","389","1302",69.82,52.94,6239.0,435607],[1035,1,"4号楼","389","1303",69.69,52.84,5566.0,387895],[1036,1,"4号楼","389","1304",69.75,52.89,5805.0,404899],[1037,1,"4号楼","389","1305",69.75,52.89,6080.0,424080],[1038,1,"4号楼","389","1306",69.61,52.78,6857.0,477316],[1039,1,"4号楼","389","1401",69.61,52.78,7097.0,494022],[1040,1,"4号楼","389","1402",69.82,52.94,6219.0,434211],[1041,1,"4号楼","389","1403",69.69,52.84,5546.0,386501],[1042,1,"4号楼","389","1404",69.75,52.89,5784.95,403500],[1043,1,"4号楼","389","1405",69.75,52.89,6060.0,422685],[1044,1,"4号楼","389","1406",69.61,52.78,6837.06,475928],[1045,1,"4号楼","389","1501",69.61,52.78,7147.0,497503],[1046,1,"4号楼","389","1502",69.82,52.94,6269.0,437702],[1047,1,"4号楼","389","1503",69.69,52.84,5596.0,389985],[1048,1,"4号楼","389","1504",69.75,52.89,5835.0,406991],[1049,1,"4号楼","389","1505",69.75,52.89,6110.0,426173],[1050,1,"4号楼","389","1506",69.61,52.78,6886.93,479399],[1051,1,"4号楼","389","1601",69.61,52.78,7167.0,498895],[1052,1,"4号楼","389","1602",69.82,52.94,6289.0,439098],[1053,1,"4号楼","389","1603",69.69,52.84,5616.0,391379],[1054,1,"4号楼","389","1604",69.75,52.89,5855.0,408386],[1055,1,"4号楼","389","1605",69.75,52.89,6130.0,427568],[1056,1,"4号楼","389","1606",69.61,52.78,6907.0,480796],[1057,1,"4号楼","389","1701",69.61,52.78,7187.0,500287],[1058,1,"4号楼","389","1702",69.82,52.94,6309.34,440518],[1059,1,"4号楼","389","1703",69.69,52.84,5636.0,392773],[1060,1,"4号楼","389","1704",69.75,52.89,5875.0,409781],[1061,1,"4号楼","389","1705",69.75,52.89,6150.0,428963],[1062,1,"4号楼","389","1706",69.61,52.78,6927.0,482188],[1063,1,"4号楼","389","1801",69.61,52.78,7167.0,498895],[1064,1,"4号楼","389","1802",69.82,52.94,6289.0,439098],[1065,1,"4号楼","389","1803",69.69,52.84,5616.0,391379],[1066,1,"4号楼","389","1804",69.75,52.89,5855.0,408386],[1067,1,"4号楼","389","1805",69.75,52.89,6130.0,427568],[1068,1,"4号楼","389","1806",69.61,52.78,6907.0,480796],[1069,1,"4号楼","389","1901",69.61,52.78,7267.0,505856],[1070,1,"4号楼","389","1902",69.82,52.94,6389.0,446080],[1071,1,"4号楼","389","1903",69.69,52.84,5716.57,398388],[1072,1,"4号楼","389","1904",69.75,52.89,5955.0,415361],[1073,1,"4号楼","389","1905",69.75,52.89,6230.65,434588],[1074,1,"4号楼","389","1906",69.61,52.78,7007.0,487757],[1075,1,"4号楼","389","2001",69.61,52.78,7287.57,507288],[1076,1,"4号楼","389","2002",69.82,52.94,6409.6,447518],[1077,1,"4号楼","389","2003",69.69,52.84,5736.0,399742],[1078,1,"4号楼","389","2004",69.75,52.89,5975.0,416756],[1079,1,"4号楼","389","2005",69.75,52.89,6250.0,435938],[1080,1,"4号楼","389","2006",69.61,52.78,7027.0,489149],[1081,1,"4号楼","389","2101",69.61,52.78,7307.0,508640],[1082,1,"4号楼","389","2102",69.82,52.94,6429.0,448873],[1083,1,"4号楼","389","2103",69.69,52.84,5756.0,401136],[1084,1,"4号楼","389","2104",69.75,52.89,5995.0,418151],[1085,1,"4号楼","389","2105",69.75,52.89,6270.0,437333],[1086,1,"4号楼","389","2106",69.61,52.78,7047.0,490542],[1087,1,"4号楼","389","2201",69.61,52.78,7327.0,510032],[1088,1,"4号楼","389","2202",69.82,52.94,6449.0,450269],[1089,1,"4号楼","389","2203",69.69,52.84,5776.0,402529],[1090,1,"4号楼","389","2204",69.75,52.89,6015.0,419546],[1091,1,"4号楼","389","2205",69.75,52.89,6290.0,438728],[1092,1,"4号楼","389","2206",69.61,52.78,7067.06,491938],[1093,1,"4号楼","389","2301",69.61,52.78,7346.47,511388],[1094,1,"4号楼","389","2302",69.75,52.89,6470.0,451283],[1095,1,"4号楼","389","2303",69.75,52.89,5795.0,404201],[1096,1,"4号楼","389","2304",69.75,52.89,6035.0,420941],[1097,1,"4号楼","389","2305",69.75,52.89,6310.0,440123],[1098,1,"4号楼","389","2306",69.61,52.78,7087.0,493326],[1099,1,"4号楼","389","2401",69.61,52.78,7072.0,492282],[1100,1,"4号楼","389","2402",69.75,52.89,6195.0,432101],[1101,1,"4号楼","389","2403",69.75,52.89,5520.0,385020],[1102,1,"4号楼","389","2404",69.75,52.89,5760.0,401760],[1103,1,"4号楼","389","2405",69.75,52.89,6035.0,420941],[1104,1,"4号楼","389","2406",69.61,52.78,6812.0,474183]]}</script>
+
+<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+<script>
+(function(){
+'use strict';
+
+/* ===================== 常量与工具 ===================== */
+var LS = { marks:'xf_marks_v1', cmp:'xf_cmp_v1', calc:'xf_calc_v1', data:'xf_data_v1', star:'xf_star_order_v1' };
+var MAX_CMP = 4;
+var $ = function(s, el){ return (el||document).querySelector(s); };
+var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
+
+function toNum(v){
+  if(v === null || v === undefined) return NaN;
+  if(typeof v === 'number') return v;
+  var s = String(v).replace(/[,\s元㎡%]/g,'').trim();
+  if(!s) return NaN;
+  return parseFloat(s);
+}
+function money(v){ return (v/10000).toFixed(2); }            // 元 → 万
+function yuan(v){ return Math.round(v).toLocaleString('zh-CN'); }
+function pct(v){ return (v*100).toFixed(1) + '%'; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function store(key, val){
+  try{ if(val === undefined) return JSON.parse(localStorage.getItem(key)||'null'); localStorage.setItem(key, JSON.stringify(val)); }
+  catch(e){ console.warn('localStorage 不可用', e); }
+  return null;
+}
+
+/* ===================== 数据装载 ===================== */
+var SEED = JSON.parse($('#seed').textContent);
+var PLOT_LABEL = { 'A08':'A08 明瑟居', 'A09':'A09 琴月居' };
+
+var DATA = { plots: SEED.plots.slice(), rows: SEED.rows.slice(), custom:false };
+(function restore(){
+  var saved = store(LS.data);
+  if(saved && saved.rows && saved.rows.length){
+    DATA = { plots: saved.plots, rows: saved.rows, custom: !!saved.custom };
+  }
+})();
+
+var UNITS = [];        // 规范化后的房源
+var BY_ID = {};
+var BUILDING_STATS = {};
+
+function shortPlot(p){
+  var m = String(p).match(/^([A-Za-z]\d+)/);
+  return m ? m[1] : String(p);
+}
+/* 地块名：A08 = 明瑟居，A09 = 琴月居 */
+function plotName(p){
+  var s = String(p || '');
+  if(s.indexOf('明瑟居') >= 0) return '明瑟居';
+  if(s.indexOf('琴月居') >= 0) return '琴月居';
+  var m = s.match(/[（(]([^）)]+)[）)]/);
+  return m ? m[1] : shortPlot(s);
+}
+/* 套型规则：以楼栋户型图为准，同一栋两个门牌为镜像关系 */
+var TYPE_BY_XH = {
+  '378': {'04':'西边套','03':'西次边','02':'电梯口','01':'走廊'},
+  '379': {'04':'走廊','03':'电梯口','02':'东次边','01':'东边套'},
+  '381': {'06':'西边套','05':'西次边','04':'电梯口','03':'楼梯口','02':'东次边','01':'东边套'},
+  '384': {'04':'西边套','03':'西次边','02':'电梯口','01':'走廊'},
+  '385': {'04':'走廊','03':'电梯口','02':'东次边','01':'东边套'},
+  '386': {'04':'西边套','03':'西次边','02':'电梯口','01':'走廊'},
+  '387': {'04':'走廊','03':'电梯口','02':'东次边','01':'东边套'},
+  '388': {'06':'西边套','05':'西次边','04':'楼梯口','03':'电梯口','02':'东次边','01':'东边套'},
+  '389': {'06':'西边套','05':'西次边','04':'楼梯口','03':'电梯口','02':'东次边','01':'东边套'}
+};
+function unitTypeLabel(unitNo, count, xh){
+  var map = TYPE_BY_XH[String(xh == null ? '' : xh)];
+  if(map && map[unitNo]) return map[unitNo];
+  /* 未知门牌（如导入其他楼盘）时按单元内位置粗略判定 */
+  var n = parseInt(unitNo, 10);
+  if(!n) return '—';
+  if(count >= 6){
+    if(n === 1) return '西边套';
+    if(n === 2) return '西次边';
+    if(n === count - 1) return '东次边';
+    if(n === count) return '东边套';
+    return '中间套';
+  }
+  if(count === 4){
+    if(n === 1) return '西边套';
+    if(n === count) return '东边套';
+    return '中间套';
+  }
+  return '—';
+}
+function buildUnits(plots, rows){
+  var counts = {};
+  rows.forEach(function(r){
+    var k = r[1] + '|' + r[2] + '|' + r[3];
+    counts[k] = counts[k] || {};
+    counts[k][String(r[4]).slice(-2)] = 1;
+  });
+  var list = [];
+  rows.forEach(function(r, idx){
+    var seq = r[0], pi = r[1], bld = r[2], xh = r[3], room = String(r[4]);
+    var area = +r[5], inner = +r[6], price = +r[7], total = +r[8];
+    var floor = parseInt(room.slice(0, -2), 10) || 0;
+    var unitNo = room.slice(-2);
+    var cnt = Object.keys(counts[pi + '|' + bld + '|' + xh] || {}).length;
+    var u = {
+      id: seq != null ? String(seq) : ('x' + idx),
+      seq: seq,
+      plot: plots[pi] || '',
+      plotShort: shortPlot(plots[pi] || ''),
+      plotName: plotName(plots[pi] || ''),
+      bld: bld,
+      xh: xh,
+      room: room,
+      floor: floor,
+      unitNo: unitNo,
+      area: area,
+      inner: inner,
+      share: +(area - inner).toFixed(2),
+      price: price,
+      total: total,
+      typeLabel: unitTypeLabel(unitNo, cnt, xh),
+      addr: (xh ? '孚莲二里' + xh + '号' : '') + room + '室'
+    };
+    u.rate = u.area ? u.inner / u.area : 0;
+    list.push(u);
+  });
+  return list;
+}
+
+function deriveMissing(rows){
+  // 单价/总价互补
+  return rows.map(function(r){
+    var area = +r[5], price = +r[7], total = +r[8];
+    if((!price || isNaN(price)) && total && area) price = Math.round(total / area * 100) / 100;
+    if((!total || isNaN(total)) && price && area) total = Math.round(price * area);
+    return [r[0], r[1], r[2], r[3], r[4], r[5], r[6], price, total];
+  });
+}
+
+function refreshUnits(){
+  DATA.rows = deriveMissing(DATA.rows);
+  UNITS = buildUnits(DATA.plots, DATA.rows);
+  BY_ID = {};
+  UNITS.forEach(function(u){ BY_ID[u.id] = u; });
+  BUILDING_STATS = {};
+  UNITS.forEach(function(u){
+    var k = u.plot + '|' + u.bld + '|' + u.xh;
+    var b = BUILDING_STATS[k] = BUILDING_STATS[k] || { n:0, sumPrice:0, sumTotal:0, minPrice:Infinity, maxPrice:0, byType:{} };
+    b.n++; b.sumPrice += u.price; b.sumTotal += u.total;
+    b.minPrice = Math.min(b.minPrice, u.price); b.maxPrice = Math.max(b.maxPrice, u.price);
+    var t = b.byType[u.typeLabel] = b.byType[u.typeLabel] || { min:Infinity, n:0, sum:0 };
+    t.n++; t.sum += u.price; t.min = Math.min(t.min, u.price);
+  });
+  $('#brandSub').textContent = (DATA.custom ? '自定义清单' : '马銮湾保障房地铁社区二期 · 第一批房源') + ' · ' + UNITS.length + ' 套';
+  $('#footnote').innerHTML = '<b>数据说明：</b>' + (DATA.custom ? '当前使用你导入的清单' : '默认数据来自附件《马銮湾保障房地铁社区二期项目第一批房源清单》')
+    + '，共 ' + UNITS.length + ' 套。<br>' + (DATA.custom ? '' : '<b>已售同步：</b>依据现场销控表已将 281 套标为已选（首次打开自动写入，之后你可以手动调整）。<br>') + '<b>隐私说明：</b>所有筛选、标星、已选标记、对比与测算均在本机浏览器完成，不上传任何数据、无账号登录；清除浏览器数据会一并清除标记。';
+}
+
+/* ===================== 状态 ===================== */
+var S = {
+  marks: store(LS.marks) || {},
+  cmp: (store(LS.cmp) || []).filter(function(id){ return true; }),
+  starOrder: store(LS.star) || [],
+  filter: { plot:'', bld:'', type:'', status:'', fmin:'', fmax:'', amin:'', amax:'', tmin:'', tmax:'', pmin:'', pmax:'', q:'' },
+  sort: 'default',
+  limit: 60,
+  view: store('xf_view_v1') || 'matrix'
+};
+
+function markOf(id){ return S.marks[id] || {}; }
+function saveMarks(){ store(LS.marks, S.marks); }
+function saveCmp(){ store(LS.cmp, S.cmp); }
+function saveStarOrder(){ store(LS.star, S.starOrder); }
+function starIndexOf(id){ var i = S.starOrder.indexOf(String(id)); return i < 0 ? 99999 : i; }
+
+/* ===================== 筛选 / 排序 ===================== */
+function visibleUnits(){
+  var f = S.filter;
+  var q = (f.q || '').trim().toLowerCase();
+  var out = UNITS.filter(function(u){
+    if(f.plot && u.plot !== f.plot) return false;
+    if(f.bld && u.bld !== f.bld) return false;
+    if(f.type && u.typeLabel !== f.type) return false;
+    if(f.fmin !== '' && u.floor < +f.fmin) return false;
+    if(f.fmax !== '' && u.floor > +f.fmax) return false;
+    if(f.amin !== '' && u.area < +f.amin) return false;
+    if(f.amax !== '' && u.area > +f.amax) return false;
+    if(f.tmin !== '' && u.total < +f.tmin * 10000) return false;
+    if(f.tmax !== '' && u.total > +f.tmax * 10000) return false;
+    if(f.pmin !== '' && u.price < +f.pmin) return false;
+    if(f.pmax !== '' && u.price > +f.pmax) return false;
+    var m = markOf(u.id);
+    if(f.status === 'star' && !m.star) return false;
+    if(f.status === 'sold' && m.status !== 'sold') return false;
+    if(f.status === 'excluded' && m.status !== 'excluded') return false;
+    if(f.status === 'available' && (m.status === 'sold' || m.status === 'excluded')) return false;
+    if(q){
+      var hay = (u.plot + ' ' + u.plotName + ' ' + u.plotShort + ' ' + u.bld + ' ' + u.room + ' ' + u.xh + ' ' + u.addr + ' ' + u.typeLabel).toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  var key = S.sort;
+  out.sort(function(a,b){
+    if(key === 'star'){
+      var d = starIndexOf(a.id) - starIndexOf(b.id);
+      if(d) return d;
+    }
+    if(key === 'total-asc') return a.total - b.total;
+    if(key === 'total-desc') return b.total - a.total;
+    if(key === 'price-asc') return a.price - b.price;
+    if(key === 'price-desc') return b.price - a.price;
+    if(key === 'area-asc') return a.area - b.area;
+    if(key === 'area-desc') return b.area - a.area;
+    if(key === 'floor-asc') return a.floor - b.floor || (a.room < b.room ? -1 : 1);
+    if(key === 'floor-desc') return b.floor - a.floor || (a.room < b.room ? -1 : 1);
+    // default
+    return (a.plot + a.bld).localeCompare(b.plot + b.bld, 'zh') ||
+           a.xh.localeCompare(b.xh) || a.floor - b.floor || a.unitNo.localeCompare(b.unitNo);
+  });
+  return out;
+}
+
+/* ===================== 渲染：统计 ===================== */
+function renderStats(list){
+  var sold = 0, star = 0, excl = 0, avail = 0;
+  UNITS.forEach(function(u){
+    var m = markOf(u.id);
+    if(m.star) star++;
+    if(m.status === 'sold') sold++;
+    else if(m.status === 'excluded') excl++;
+    else avail++;
+  });
+  var min = list.length ? Math.min.apply(null, list.map(function(u){ return u.total; })) : 0;
+  var max = list.length ? Math.max.apply(null, list.map(function(u){ return u.total; })) : 0;
+  var avg = list.length ? list.reduce(function(s,u){ return s + u.price; }, 0) / list.length : 0;
+
+  var cells = [
+    { k:'房源总数', v: UNITS.length, cls:'' },
+    { k:'当前结果', v: list.length, cls:'accent' },
+    { k:'可选', v: avail, cls:'' },
+    { k:'已标星', v: star, cls:'' },
+    { k:'已选 / 排除', v: sold + ' / ' + excl, cls:'' }
+  ];
+  $('#stats').innerHTML = cells.map(function(c){
+    return '<div class="stat ' + c.cls + '"><span class="k">' + c.k + '</span><span class="v">' + c.v + '</span></div>';
+  }).join('');
+  $('#resultInfo').innerHTML = '<b>' + list.length + '</b> 套<em>' + (list.length ? (min === max ? '总价 ' + money(min) + ' 万 · 均价 ' : '总价 ' + money(min) + '–' + money(max) + ' 万 · 均价 ') + Math.round(avg).toLocaleString('zh-CN') + ' 元/㎡' : '请调整筛选条件') + '</em>';
+}
+
+/* ===================== 渲染：列表 ===================== */
+function statusBadge(u){
+  var m = markOf(u.id);
+  if(m.status === 'sold') return '<span class="badge sold">已选</span>';
+  if(m.status === 'excluded') return '<span class="badge excl">排除</span>';
+  return '<span class="badge low">可选</span>';
+}
+function rowCls(u){
+  var m = markOf(u.id);
+  if(m.status === 'excluded') return 'is-excl';
+  if(m.status === 'sold') return 'is-sold';
+  if(m.star) return 'is-star';
+  return '';
+}
+function starSvg(on){
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+}
+
+/* ===================== 渲染：销控矩阵 ===================== */
+function renderMatrix(){
+  var wrap = $('#matrixView');
+  if(!wrap) return;
+  var list = visibleUnits();
+  var groups = {};
+  list.forEach(function(u){
+    var k = u.plot + '|' + u.bld + '|' + u.xh;
+    (groups[k] = groups[k] || []).push(u);
+  });
+  var keys = Object.keys(groups).sort(function(a,b){
+    var A = groups[a][0], B = groups[b][0];
+    return String(A.plot).localeCompare(String(B.plot), 'zh') ||
+      (parseInt(A.bld,10) - parseInt(B.bld,10)) ||
+      (parseInt(A.xh,10) - parseInt(B.xh,10));
+  });
+  if(!keys.length){
+    wrap.innerHTML = '<div class="empty"><h3>没有符合条件的房源</h3><p>把筛选条件放宽一点，或点“重置全部”</p></div>';
+    return;
+  }
+  wrap.innerHTML = keys.map(function(k){
+    var arr = groups[k], u0 = arr[0];
+    var maxUnit = 0, cellMap = {}, soldN = 0, starN = 0, exclN = 0;
+    arr.forEach(function(u){
+      maxUnit = Math.max(maxUnit, parseInt(u.unitNo,10) || 0);
+      cellMap[u.floor + '|' + u.unitNo] = u;
+      var m = markOf(u.id);
+      if(m.status === 'sold') soldN++;
+      else if(m.status === 'excluded') exclN++;
+      if(m.star) starN++;
+    });
+    var floors = {};
+    arr.forEach(function(u){ floors[u.floor] = 1; });
+    var floorList = Object.keys(floors).map(Number).sort(function(a,b){ return b-a; });
+    var head = '<tr><th class="mx-fl">楼层</th>';
+    for(var i=1;i<=maxUnit;i++){
+      var un = ('0'+i).slice(-2);
+      head += '<th class="mx-uh"><b>'+un+'</b><span>'+esc(unitTypeLabel(un,maxUnit,u0.xh))+'</span></th>';
+    }
+    head += '</tr>';
+    var body = floorList.map(function(fl){
+      var tr = '<tr><th class="mx-fl">'+fl+'楼</th>';
+      for(var i=1;i<=maxUnit;i++){
+        var un = ('0'+i).slice(-2);
+        var u = cellMap[fl+'|'+un];
+        if(!u){ tr += '<td class="mx-cell none">·</td>'; continue; }
+        var m = markOf(u.id);
+        var cls = 'mx-cell', txt = esc(String(u.seq == null ? u.room : u.seq));
+        if(m.status === 'sold'){ cls += ' sold'; txt = '已售'; }
+        else if(m.status === 'excluded'){ cls += ' excl'; }
+        else cls += ' free';
+        if(m.star) cls += ' star';
+        var tip = u.addr + ' · ' + money(u.total) + ' 万 · ' + (m.status==='sold' ? '已售' : (m.status==='excluded' ? '已排除' : '可选'));
+        tr += '<td class="'+cls+'" data-id="'+esc(u.id)+'" title="'+esc(tip)+'">' + (m.star?'<i class="mx-star">★</i>':'') + '<span>'+txt+'</span></td>';
+      }
+      return tr + '</tr>';
+    }).join('');
+    var meta = '共 '+arr.length+' 套 · 已售 <b>'+soldN+'</b> · 可选 <b>'+(arr.length-soldN-exclN)+'</b>';
+    if(exclN) meta += ' · 排除 '+exclN;
+    if(starN) meta += ' · ★'+starN;
+    return '<section class="mx-block">'
+      + '<div class="mx-head"><div class="mx-h"><h3>孚莲二里'+esc(u0.xh)+'号</h3>'
+      + '<span>'+esc(u0.plotName+' · '+u0.plotShort+' · '+u0.bld)+'</span></div>'
+      + '<div class="mx-meta">'+meta+'</div></div>'
+      + '<div class="mx-scroll"><table class="mx-table"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'
+      + '</section>';
+  }).join('');
+}
+function applyView(){
+  var isM = S.view === 'matrix';
+  $('#matrixPane').classList.toggle('hide', !isM);
+  $('.table-card').classList.toggle('hide', isM);
+  $('#cards').classList.toggle('hide', isM);
+  if(isM) $('#moreWrap').classList.add('hide');
+  $$('#viewSwitch button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-view') === S.view);
+  });
+}
+
+function renderList(){
+  var list = visibleUnits();
+  renderStats(list);
+  var shown = list.slice(0, S.limit);
+
+  // 表格
+  var tbody = $('#tbody');
+  if(!list.length){
+    tbody.innerHTML = '<tr><td colspan="12" style="padding:0"><div class="empty"><h3>没有符合条件的房源</h3><p>把筛选条件放宽一点，或点“重置全部”</p></div></td></tr>';
+  } else {
+    tbody.innerHTML = shown.map(function(u){
+      var m = markOf(u.id);
+      var inCmp = S.cmp.indexOf(u.id) >= 0;
+      return '<tr class="' + rowCls(u) + '" data-id="' + esc(u.id) + '">' +
+        '<td><button class="cmp-check ' + (inCmp ? 'on' : '') + '" data-act="cmp" data-id="' + esc(u.id) + '" aria-label="加入对比">' + (inCmp ? '✓' : '') + '</button></td>' +
+        '<td><button class="star-btn ' + (m.star ? 'on' : '') + '" data-act="star" data-id="' + esc(u.id) + '" aria-label="标星">' + starSvg(m.star) + '</button></td>' +
+        '<td><span class="room">' + esc(u.plotName) + '</span><span class="sub">' + esc(u.plotShort + ' · ' + u.bld) + '</span></td>' +
+        '<td><span class="room">' + esc(u.room) + '</span><span class="sub">' + esc(u.addr.replace(u.room + '室','')) + '</span></td>' +
+        '<td class="num">' + u.floor + ' 层</td>' +
+        '<td class="num">' + u.area.toFixed(2) + '</td>' +
+        '<td class="num">' + u.inner.toFixed(2) + '</td>' +
+        '<td class="num">' + Math.round(u.price).toLocaleString('zh-CN') + '</td>' +
+        '<td class="num total">' + money(u.total) + ' 万</td>' +
+        '<td><span class="badge type">' + esc(u.typeLabel) + '</span></td>' +
+        '<td>' + statusBadge(u) + '</td>' +
+        '<td><button class="row-btn" data-act="detail" data-id="' + esc(u.id) + '">详情</button></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  // 卡片
+  var cards = $('#cards');
+  if(!list.length){
+    cards.innerHTML = '<div class="empty"><h3>没有符合条件的房源</h3><p>把筛选条件放宽一点，或点“重置全部”</p></div>';
+  } else {
+    cards.innerHTML = shown.map(function(u){
+      var m = markOf(u.id);
+      var cls = m.status === 'excluded' ? 'excl' : (m.status === 'sold' ? 'sold' : (m.star ? 'star' : ''));
+      return '<article class="card ' + cls + '" data-id="' + esc(u.id) + '">' +
+        '<div class="card-top">' +
+          '<div><span class="c-room">' + esc(u.room) + ' 室</span><span class="c-loc">' + esc(u.plotName) + ' ' + esc(u.plotShort) + ' · ' + esc(u.bld) + ' · ' + esc(u.xh) + '号</span></div>' +
+          '<div style="display:flex;align-items:center;gap:2px">' + statusBadge(u) +
+            '<button class="star-btn ' + (m.star ? 'on' : '') + '" data-act="star" data-id="' + esc(u.id) + '" aria-label="标星">' + starSvg(m.star) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card-mid">' +
+          '<span class="c-tag">' + u.floor + ' 层</span>' +
+          '<span class="c-tag">建面 ' + u.area.toFixed(2) + '㎡</span>' +
+          '<span class="c-tag">套内 ' + u.inner.toFixed(2) + '㎡</span>' +
+          '<span class="c-tag">' + esc(u.typeLabel) + '</span>' +
+        '</div>' +
+        '<div class="card-bot">' +
+          '<span class="c-price">总价 <b>' + money(u.total) + '</b> 万</span>' +
+          '<span class="c-unit">单价 ' + Math.round(u.price).toLocaleString('zh-CN') + ' 元/㎡</span>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  $('#moreWrap').classList.toggle('hide', list.length <= S.limit);
+  var btn = $('#btnMore');
+  if(btn) btn.textContent = '加载更多（还有 ' + Math.max(0, list.length - S.limit) + ' 套）';
+
+  renderMatrix();
+  applyView();
+  renderCmpBar();
+  updateSortArrows();
+}
+
+function updateSortArrows(){
+  ['floor','area','price','total'].forEach(function(k){
+    var el = $('#ar-' + k);
+    if(!el) return;
+    var on = S.sort.indexOf(k) === 0;
+    el.textContent = on ? (S.sort.indexOf('asc') > 0 ? ' ↑' : ' ↓') : '';
+  });
+}
+
+/* ===================== 对比 ===================== */
+function renderCmpBar(){
+  var bar = $('#cmpBar');
+  $('#cmpCount').textContent = S.cmp.length;
+  if(!S.cmp.length){ bar.classList.remove('show'); $('#cmpChips').innerHTML = ''; return; }
+  bar.classList.add('show');
+  $('#cmpChips').innerHTML = S.cmp.map(function(id){
+    var u = BY_ID[id];
+    if(!u) return '';
+    return '<span class="cmp-chip"><span>' + esc(u.plotShort) + ' ' + esc(u.room) + '</span>' +
+      '<button data-act="uncmp" data-id="' + esc(id) + '" aria-label="移除">✕</button></span>';
+  }).join('');
+}
+function toggleCompare(id){
+  var i = S.cmp.indexOf(id);
+  if(i >= 0) S.cmp.splice(i, 1);
+  else {
+    if(S.cmp.length >= MAX_CMP){
+      toast('最多同时对比 ' + MAX_CMP + ' 套');
+      return;
+    }
+    S.cmp.push(id);
+  }
+  saveCmp();
+  renderCmpBar();
+  // 局部更新勾选状态
+  $$('[data-act="cmp"]').forEach(function(b){
+    var on = S.cmp.indexOf(b.getAttribute('data-id')) >= 0;
+    b.classList.toggle('on', on);
+    b.innerHTML = on ? '✓' : '';
+  });
+  if($('#detailOverlay').classList.contains('show')) openDetail(id);
+}
+
+function openCompare(){
+  var units = S.cmp.map(function(id){ return BY_ID[id]; }).filter(Boolean);
+  if(units.length < 2){
+    toast('至少选 2 套才能对比');
+    return;
+  }
+  var rows = [];
+  function row(label, fn, opt){
+    opt = opt || {};
+    var vals = units.map(fn);
+    var nums = vals.filter(function(v){ return typeof v === 'number' && !isNaN(v); });
+    var bestIdx = -1;
+    if(opt.best && nums.length){
+      var target = opt.best === 'min' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
+      bestIdx = vals.findIndex(function(v){ return v === target; });
+    }
+    rows.push({ label: label, vals: vals, best: bestIdx, raw: opt.raw, fmt: opt.fmt });
+  }
+  row('地块', function(u){ return u.plotName + '（' + u.plotShort + '）'; }, { raw:true });
+  row('楼栋', function(u){ return u.bld; }, { raw:true });
+  row('门牌', function(u){ return u.xh + '号' + u.room + '室'; }, { raw:true });
+  row('楼层', function(u){ return u.floor + ' 层'; });
+  row('建筑面积 ㎡', function(u){ return u.area.toFixed(2); });
+  row('套内面积 ㎡', function(u){ return u.inner.toFixed(2); });
+  row('得房率', function(u){ return pct(u.rate); });
+  row('套型', function(u){ return u.typeLabel; }, { raw:true });
+  row('销售单价 元/㎡', function(u){ return u.price; }, { best:'min', fmt:function(v){ return Math.round(v).toLocaleString('zh-CN'); } });
+  row('销售总价 万元', function(u){ return u.total; }, { best:'min', fmt:function(v){ return money(v); } });
+  row('较最低总价', function(u){
+    var min = Math.min.apply(null, units.map(function(x){ return x.total; }));
+    return u.total - min;
+  }, { fmt:function(v){ return v === 0 ? '—' : '+' + money(v) + ' 万'; } });
+  row('较均价（单价）', function(u){
+    var avg = units.reduce(function(s,x){ return s + x.price; }, 0) / units.length;
+    return u.price - avg;
+  }, { fmt:function(v){ return (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-CN'); } });
+  row('本单元均价差', function(u){
+    var b = BUILDING_STATS[u.plot + '|' + u.bld + '|' + u.xh];
+    var avg = b.sumPrice / b.n;
+    var d = u.price - avg;
+    return (d > 0 ? '+' : '') + Math.round(d).toLocaleString('zh-CN') + '（' + (d >= 0 ? '+' : '') + (d / avg * 100).toFixed(1) + '%）';
+  }, { raw:true });
+
+  var head = '<tr><th style="min-width:104px">对比项</th>' + units.map(function(u){
+    return '<th><span style="display:block;font-size:14px;font-weight:750">' + esc(u.room) + ' 室</span>' +
+      '<span style="display:block;font-weight:400;font-size:11px;color:#7c8896">' + esc(u.plotName) + ' ' + esc(u.plotShort) + ' · ' + esc(u.bld) + ' · ' + u.floor + ' 层</span></th>';
+  }).join('') + '</tr>';
+
+  var body = rows.map(function(r){
+    var tds = r.vals.map(function(v, i){
+      var txt;
+      if(typeof v === 'number' && r.raw !== true){
+        txt = r.fmt ? r.fmt(v) : (isNaN(v) ? '—' : String(v));
+      } else {
+        txt = esc(v == null ? '—' : v);
+      }
+      return '<td class="' + (i === r.best ? 'best' : '') + '">' + txt + '</td>';
+    }).join('');
+    return '<tr><th>' + r.label + '</th>' + tds + '</tr>';
+  }).join('');
+
+  $('#cmpBody').innerHTML = '<div class="cmp-table-wrap"><table class="cmp-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+    '<p class="tip">“较均价”为这几套之间的价格差，用来判断哪套更贵；“本单元均价差”是把该套和它所在单元（同一门牌）全部房源的平均单价对比，可看出楼层/朝向溢价。最高支持 4 套横向对比。</p>';
+  openModal('cmpOverlay');
+}
+
+/* ===================== 明细 ===================== */
+function openDetail(id){
+  var u = BY_ID[id];
+  if(!u) return;
+  var m = markOf(id);
+  var b = BUILDING_STATS[u.plot + '|' + u.bld + '|' + u.xh];
+  var bAvg = b.sumPrice / b.n;
+  var sameType = b.byType[u.typeLabel] || null;
+  var diff = (u.price - bAvg) / bAvg;
+  var inCmp = S.cmp.indexOf(id) >= 0;
+
+  $('#detailTitle').innerHTML = '房源明细<span class="sub">' + esc(u.plotName) + ' ' + esc(u.plotShort) + ' · ' + esc(u.bld) + ' · ' + esc(u.xh) + '号 · 标记只存本机</span>';
+
+  var cells = [
+    ['楼层', u.floor + ' 层'], ['建筑面积', u.area.toFixed(2) + ' ㎡'], ['套内面积', u.inner.toFixed(2) + ' ㎡'],
+    ['公摊面积', u.share.toFixed(2) + ' ㎡'], ['得房率', pct(u.rate)], ['房型', '三房型'],
+    ['销售单价', Math.round(u.price).toLocaleString('zh-CN') + ' 元/㎡'], ['销售总价', money(u.total) + ' 万元'], ['总价（元）', yuan(u.total) + ' 元'],
+    ['套型位置', u.typeLabel], ['门牌', u.addr], ['序号', u.seq == null ? '—' : u.seq]
+  ];
+
+  var insight = [];
+  insight.push('本单元均价 <b>' + Math.round(bAvg).toLocaleString('zh-CN') + '</b> 元/㎡，本套' + (diff >= 0 ? '高出 ' : '低出 ') + '<b>' + Math.abs(diff*100).toFixed(1) + '%</b>。');
+  if(sameType && sameType.n > 1){
+    var avgT = sameType.sum / sameType.n;
+    insight.push('同单元「' + u.typeLabel + '」共 ' + sameType.n + ' 套，均价 <b>' + Math.round(avgT).toLocaleString('zh-CN') + '</b> 元/㎡，本套' + (u.price >= avgT ? '偏高 ' : '偏低 ') + '<b>' + Math.abs((u.price-avgT)/avgT*100).toFixed(1) + '%</b>。');
+    insight.push(Math.round(u.price) === Math.round(sameType.min)
+      ? '本套就是本单元同套型的最低单价。'
+      : '本单元同套型最低单价 <b>' + Math.round(sameType.min).toLocaleString('zh-CN') + '</b> 元/㎡。');
+  }
+  var sameFloor = UNITS.filter(function(x){ return x.bld === u.bld && x.plot === u.plot && x.xh === u.xh && x.floor === u.floor; });
+  if(sameFloor.length > 1){
+    sameFloor.sort(function(a,b2){ return a.total - b2.total; });
+    if(sameFloor[0].id !== id){
+      insight.push('同层最便宜的是 <b>' + sameFloor[0].room + ' 室</b>，总价比本套低 <b>' + money(u.total - sameFloor[0].total) + ' 万</b>。');
+    } else {
+      insight.push('同层共 ' + sameFloor.length + ' 套，本套总价最低。');
+    }
+  }
+
+  var skew = Math.round(u.price * u.area - u.total);
+  if(Math.abs(skew) > 2){
+    insight.push('按“单价 × 建面”核算为 <b>' + yuan(u.price * u.area) + '</b> 元，与清单总价相差 <b>' + Math.abs(skew).toLocaleString('zh-CN') + '</b> 元（保留清单原值）。');
+  }
+
+  $('#detailBody').innerHTML =
+    '<div class="d-hero">' +
+      '<div><span class="room">' + esc(u.room) + ' 室</span><span class="addr">' + esc(u.plotName) + ' ' + esc(u.plotShort) + ' · ' + esc(u.bld) + ' · ' + esc(u.addr) + '</span></div>' +
+      '<div class="price"><b>' + money(u.total) + ' 万</b><span>' + Math.round(u.price).toLocaleString('zh-CN') + ' 元/㎡</span></div>' +
+    '</div>' +
+    '<div class="d-tags">' + statusBadge(u) +
+      (m.star ? '<span class="badge star">★ 意向</span>' : '') +
+      '<span class="badge type">' + esc(u.typeLabel) + '</span>' +
+      '<span class="badge type">' + u.area.toFixed(2) + ' ㎡</span>' +
+      '<span class="badge type">' + u.floor + ' 层</span></div>' +
+    '<div class="d-grid">' + cells.map(function(c){
+      return '<div class="d-cell"><span class="k">' + c[0] + '</span><span class="v">' + c[1] + '</span></div>';
+    }).join('') + '</div>' +
+    '<div class="d-insight"><h4>价格参考</h4><ul>' + insight.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="status-seg" data-id="' + esc(id) + '">' +
+      '<button data-st="available" class="' + (!m.status ? 'on' : '') + '">可选</button>' +
+      '<button data-st="sold" class="' + (m.status === 'sold' ? 'on' : '') + '">已选</button>' +
+      '<button data-st="excluded" class="' + (m.status === 'excluded' ? 'on' : '') + '">排除</button>' +
+    '</div>' +
+    '<div class="d-actions">' +
+      '<button class="btn" data-act="star" data-id="' + esc(id) + '">' + (m.star ? '★ 取消意向' : '☆ 标为意向') + '</button>' +
+      '<button class="btn ' + (inCmp ? '' : '') + '" data-act="cmp" data-id="' + esc(id) + '">' + (inCmp ? '移出对比' : '加入对比') + '</button>' +
+      '<button class="btn primary" data-act="calc" data-id="' + esc(id) + '">按此房测算月供</button>' +
+    '</div>';
+
+  openModal('detailOverlay');
+}
+
+/* ===================== 标记操作 ===================== */
+function setStar(id){
+  var m = S.marks[id] || (S.marks[id] = {});
+  m.star = !m.star;
+  if(!m.star && !m.status) delete S.marks[id];
+  saveMarks();
+  // 维护意向顺序：新标星追加到末尾，取消则移除
+  var i = S.starOrder.indexOf(String(id));
+  if(m.star){
+    if(i < 0) S.starOrder.push(String(id));
+  } else if(i >= 0){
+    S.starOrder.splice(i, 1);
+  }
+  saveStarOrder();
+  renderList();
+  if($('#starSortOverlay').classList.contains('show')) renderStarList();
+  if($('#detailOverlay').classList.contains('show') && $('#detailTitle')) openDetail(id);
+}
+function setStatus(id, st){
+  var m = S.marks[id] || (S.marks[id] = {});
+  if(st === 'available') delete m.status; else m.status = st;
+  if(!m.star && !m.status) delete S.marks[id];
+  saveMarks();
+  renderList();
+  if($('#detailOverlay').classList.contains('show')) openDetail(id);
+}
+
+/* ===================== 意向清单排序 ===================== */
+var starDrag = null;
+
+function starIds(){
+  return S.starOrder.filter(function(id){ return !!BY_ID[id]; });
+}
+function renderStarList(){
+  var ids = starIds();
+  var box = $('#starList');
+  if(!ids.length){
+    box.innerHTML = '<div class="star-empty">还没有标星房源<br><span style="font-size:11.5px">在列表里点 ☆ 就能加入意向清单</span></div>';
+    $('#starTip').innerHTML = '';
+    return;
+  }
+  box.innerHTML = ids.map(function(id, i){
+    var u = BY_ID[id];
+    return '<div class="star-item" data-id="' + esc(id) + '">' +
+      '<span class="drag-handle" data-drag="1" title="按住拖动排序">⠿</span>' +
+      '<span class="star-rank">' + (i + 1) + '</span>' +
+      '<div class="star-main"><b>' + esc(u.room) + ' 室 · ' + esc(u.bld) + '</b>' +
+        '<em>' + esc(u.plotName) + ' ' + esc(u.plotShort) + ' · ' + esc(u.xh) + '号 · ' + u.floor + ' 层 · ' + esc(u.typeLabel) + '</em></div>' +
+      '<div class="star-price">' + money(u.total) + ' 万</div>' +
+      '<div class="star-moves">' +
+        '<button data-move="up" data-id="' + esc(id) + '" aria-label="上移">↑</button>' +
+        '<button data-move="down" data-id="' + esc(id) + '" aria-label="下移">↓</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $('#starTip').innerHTML = '共 <b>' + ids.length + '</b> 套意向房源；顺序自动保存在本机，列表排序选“★ 意向顺序”即可按此顺序查看。';
+}
+function openStarSort(){
+  renderStarList();
+  openModal('starSortOverlay');
+}
+function applyStarOrderFromDom(){
+  var ids = $$('#starList .star-item').map(function(el){ return el.getAttribute('data-id'); });
+  if(!ids.length) return;
+  var rest = S.starOrder.filter(function(id){ return ids.indexOf(id) < 0; });
+  S.starOrder = ids.concat(rest);
+  saveStarOrder();
+  if(S.sort === 'star') renderList();
+}
+function moveStar(id, dir){
+  var i = S.starOrder.indexOf(String(id));
+  if(i < 0) return;
+  var j = dir === 'up' ? i - 1 : i + 1;
+  if(j < 0 || j >= S.starOrder.length) return;
+  S.starOrder.splice(i, 1);
+  S.starOrder.splice(j, 0, String(id));
+  saveStarOrder();
+  renderStarList();
+  if(S.sort === 'star') renderList();
+}
+function bindStarSort(){
+  var box = $('#starList');
+  box.addEventListener('pointerdown', function(e){
+    var h = e.target.closest('[data-drag]');
+    if(!h) return;
+    var item = h.closest('.star-item');
+    if(!item) return;
+    e.preventDefault();
+    try{ h.setPointerCapture(e.pointerId); }catch(err){}
+    starDrag = { item:item, list:box };
+    item.classList.add('dragging');
+    document.body.classList.add('dragging-star');
+  });
+  document.addEventListener('pointermove', function(e){
+    if(!starDrag) return;
+    if(e.cancelable) e.preventDefault();
+    var items = $$('#starList .star-item').filter(function(c){ return c !== starDrag.item; });
+    var after = null;
+    for(var i = 0; i < items.length; i++){
+      var r = items[i].getBoundingClientRect();
+      if(e.clientY < r.top + r.height / 2){ after = items[i]; break; }
+    }
+    if(after) starDrag.list.insertBefore(starDrag.item, after);
+    else starDrag.list.appendChild(starDrag.item);
+  }, { passive:false });
+  function endDrag(){
+    if(!starDrag) return;
+    starDrag.item.classList.remove('dragging');
+    starDrag = null;
+    document.body.classList.remove('dragging-star');
+    applyStarOrderFromDom();
+    renderStarList();
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('[data-move]');
+    if(b) moveStar(b.getAttribute('data-id'), b.getAttribute('data-move'));
+  });
+}
+
+/* ===================== 弹层控制 ===================== */
+function openModal(id){ $('#' + id).classList.add('show'); document.body.style.overflow = 'hidden'; }
+function closeModal(id){ $('#' + id).classList.remove('show'); document.body.style.overflow = ''; }
+document.addEventListener('click', function(e){
+  var c = e.target.closest('[data-close]');
+  if(c){ closeModal(c.getAttribute('data-close')); return; }
+  if(e.target.classList.contains('overlay')) { closeModal(e.target.id); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') $$('.overlay.show').forEach(function(o){ closeModal(o.id); });
+});
+
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(8px);background:rgba(17,26,34,.92);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;z-index:200;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  requestAnimationFrame(function(){ el.style.opacity = '1'; el.style.transform = 'translateX(-50%) translateY(0)'; });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.style.opacity = '0'; el.style.transform = 'translateX(-50%) translateY(8px)'; }, 1800);
+}
+
+/* ===================== 贷款测算 ===================== */
+function initYears(){
+  [['#cGjjYears',30],['#cComYears',30]].forEach(function(pair){
+    var sel = $(pair[0]);
+    var html = '';
+    for(var y = 5; y <= 30; y += 5){ html += '<option value="' + y + '"' + (y === pair[1] ? ' selected' : '') + '>' + y + ' 年</option>'; }
+    sel.innerHTML = html;
+  });
+}
+function monthlyEI(P, rate, years){
+  var n = years * 12, i = rate / 1200;
+  if(!P || !n) return 0;
+  if(i === 0) return P / n;
+  var f = Math.pow(1 + i, n);
+  return P * i * f / (f - 1);
+}
+function interestEI(P, rate, years){ var n = years * 12; return monthlyEI(P, rate, years) * n - P; }
+function firstEP(P, rate, years){ var n = years * 12, i = rate / 1200; return P / n + P * i; }
+function lastEP(P, rate, years){ var n = years * 12, i = rate / 1200; return P / n + (P / n) * i; }
+function interestEP(P, rate, years){
+  var n = years * 12, i = rate / 1200, sum = 0;
+  for(var k = 0; k < n; k++){ sum += (P - P * k / n) * i; }
+  return sum;
+}
+function calcInputs(){
+  var total = toNum($('#cTotal').value) || 0;
+  var downPct = +$('#cDown').value / 100;
+  var down = Math.round(total * downPct);
+  var loanTotal = Math.max(0, total - down);
+  var gjj = clamp(toNum($('#cGjj').value) || 0, 0, loanTotal);
+  var com = toNum($('#cCom').value);
+  if(isNaN(com)) com = Math.max(0, loanTotal - gjj);
+  com = clamp(com, 0, Math.max(0, loanTotal - gjj));
+  var gjjRate = toNum($('#cGjjRate').value) || 0;
+  var comRate = toNum($('#cComRate').value) || 0;
+  var gjjY = +$('#cGjjYears').value;
+  var comY = +$('#cComYears').value;
+  return { total: total, downPct: downPct, down: down, loanTotal: loanTotal, gjj: gjj, com: com, gjjRate: gjjRate, comRate: comRate, gjjY: gjjY, comY: comY };
+}
+function runCalc(forceCom){
+  var c = calcInputs();
+  if(forceCom === true){ $('#cCom').value = c.com; }
+  var mEI = monthlyEI(c.gjj, c.gjjRate, c.gjjY) + monthlyEI(c.com, c.comRate, c.comY);
+  var intEI = interestEI(c.gjj, c.gjjRate, c.gjjY) + interestEI(c.com, c.comRate, c.comY);
+  var mEP1 = firstEP(c.gjj, c.gjjRate, c.gjjY) + firstEP(c.com, c.comRate, c.comY);
+  var intEP = interestEP(c.gjj, c.gjjRate, c.gjjY) + interestEP(c.com, c.comRate, c.comY);
+  var mEPEnd = lastEP(c.gjj, c.gjjRate, c.gjjY) + lastEP(c.com, c.comRate, c.comY);
+  var payEI = c.loanTotal + intEI, payEP = c.loanTotal + intEP;
+
+  var cards = [
+    { k:'首付（' + Math.round(c.downPct*100) + '%）', v: money(c.down), u:'万元', cls:'' },
+    { k:'贷款总额', v: money(c.loanTotal), u:'万元', cls:'' },
+    { k:'等额本息 月供', v: yuan(mEI), u:'元/月', cls:'hl' },
+    { k:'总利息（本息）', v: money(intEI), u:'万元', cls:'' },
+    { k:'等额本金 首月', v: yuan(mEP1), u:'元/月', cls:'' },
+    { k:'总利息（本金）', v: money(intEP), u:'万元', cls:'' }
+  ];
+  $('#calcSum').innerHTML = cards.map(function(x){
+    return '<div class="sum-card ' + x.cls + '"><span class="k">' + x.k + '</span><span class="v">' + x.v + ' <em>' + x.u + '</em></span></div>';
+  }).join('');
+
+  var rows = [
+    ['公积金贷款', money(c.gjj) + ' 万元', c.gjjRate + '%', c.gjjY + ' 年', yuan(monthlyEI(c.gjj, c.gjjRate, c.gjjY)), money(interestEI(c.gjj, c.gjjRate, c.gjjY)) + ' 万'],
+    ['商业贷款', money(c.com) + ' 万元', c.comRate + '%', c.comY + ' 年', yuan(monthlyEI(c.com, c.comRate, c.comY)), money(interestEI(c.com, c.comRate, c.comY)) + ' 万'],
+    ['合计（等额本息）', money(c.loanTotal) + ' 万元', '—', '—', yuan(mEI), money(intEI) + ' 万'],
+    ['合计（等额本金）', money(c.loanTotal) + ' 万元', '—', '—', yuan(mEP1) + '（末月 ' + yuan(mEPEnd) + '）', money(intEP) + ' 万']
+  ];
+  $('#calcDetail').innerHTML = '<table><thead><tr><th>项目</th><th>金额</th><th>年利率</th><th>年限</th><th>月供（元）</th><th>总利息</th></tr></thead><tbody>' +
+    rows.map(function(r){ return '<tr>' + r.map(function(td){ return '<td>' + td + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table>';
+
+  var diff = intEI - intEP;
+  var tip = $('#calcDetail').nextElementSibling;
+  if(tip && tip.classList.contains('tip')){
+    tip.innerHTML = '月供按<b>按月计息、当月还款</b>测算；公积金与商贷利率以签约时实际执行利率为准，可自行改写。'
+      + (c.loanTotal > 0 ? ' 本例等额本息比等额本金多付利息约 <b>' + money(Math.abs(diff)) + ' 万元</b>，等额本金前期压力更大。' : '')
+      + ' 结果仅供选房决策参考，不构成贷款承诺。';
+  }
+  store(LS.calc, { gjj:c.gjj, gjjRate:c.gjjRate, comRate:c.comRate, gjjY:c.gjjY, comY:c.comY, down:+$('#cDown').value });
+}
+function openCalc(prefillTotal){
+  var saved = store(LS.calc) || {};
+  $('#cGjjRate').value = saved.gjjRate != null ? saved.gjjRate : 2.6;
+  $('#cComRate').value = saved.comRate != null ? saved.comRate : 3.0;
+  if(saved.gjjY) $('#cGjjYears').value = saved.gjjY;
+  if(saved.comY) $('#cComYears').value = saved.comY;
+  if(saved.down) $('#cDown').value = saved.down;
+  var total = prefillTotal || toNum($('#cTotal').value) || 368398;
+  $('#cTotal').value = Math.round(total);
+  var down = Math.round(total * (+$('#cDown').value / 100));
+  var loanTotal = total - down;
+  $('#cGjj').value = saved.gjj != null ? Math.min(saved.gjj, loanTotal) : Math.min(600000, loanTotal);
+  $('#cCom').value = '';
+  var c = calcInputs();
+  $('#cCom').value = c.com;
+  $('#calcSub').textContent = prefillTotal ? '已按该房源总价预填，可直接改数' : '组合贷，可改成纯公积金或纯商贷';
+  runCalc();
+  openModal('calcOverlay');
+}
+
+/* ===================== 导入 ===================== */
+var HEADER_MAP = [
+  { key:'seq',    re:/(^|\s)序号/ },
+  { key:'plot',   re:/地块/ },
+  { key:'bld',    re:/栋号|楼栋|幢号/ },
+  { key:'addr',   re:/坐落|门牌/ },
+  { key:'room',   re:/房号|室号/ },
+  { key:'type',   re:/房型|户型/ },
+  { key:'area',   re:/建筑面积|建面/ },
+  { key:'inner',  re:/套内/ },
+  { key:'share',  re:/公摊/ },
+  { key:'price',  re:/单价/ },
+  { key:'total',  re:/总价/ },
+  { key:'status', re:/状态|是否可售|可售/ }
+];
+function detectHeader(aoa){
+  for(var i = 0; i < Math.min(aoa.length, 15); i++){
+    var line = aoa[i].map(function(c){ return String(c == null ? '' : c).replace(/\s/g,''); });
+    var hasBld = line.some(function(c){ return /栋号|楼栋|幢号/.test(c); });
+    var hasRoom = line.some(function(c){ return /房号|坐落/.test(c); });
+    if(hasBld && hasRoom) return i;
+  }
+  return -1;
+}
+function parseAOAtoRows(aoa){
+  var hi = detectHeader(aoa);
+  if(hi < 0) throw new Error('没找到表头行：请确认表格里含“栋号/楼栋”和“房号/房屋坐落”列。');
+  var header = aoa[hi].map(function(c){ return String(c == null ? '' : c).replace(/\s/g,''); });
+  var idx = {};
+  HEADER_MAP.forEach(function(h){
+    for(var j = 0; j < header.length; j++){
+      if(h.re.test(header[j])){ idx[h.key] = j; break; }
+    }
+  });
+  if(idx.bld === undefined || (idx.room === undefined && idx.addr === undefined)){
+    throw new Error('表头缺少“栋号”或“房号/房屋坐落”，无法识别。');
+  }
+  var plots = [], plotIndex = {}, rows = [], seq = 0, statusMap = {};
+  for(var r = hi + 1; r < aoa.length; r++){
+    var line = aoa[r] || [];
+    var bld = line[idx.bld];
+    if(bld == null || String(bld).trim() === '') continue;
+    var room = idx.room !== undefined ? line[idx.room] : '';
+    var addr = idx.addr !== undefined ? String(line[idx.addr] || '') : '';
+    var xh = '', roomStr = '';
+    if(room != null && String(room).trim()){
+      roomStr = String(room).replace(/[^\d]/g, '');
+    }
+    var m = addr.match(/(\d+)号(\d+)室/);
+    if(m){ xh = m[1]; if(!roomStr) roomStr = m[2]; }
+    if(!roomStr) continue;
+    var area = toNum(line[idx.area]), inner = toNum(line[idx.inner]);
+    if(isNaN(inner)) inner = area;
+    var price = toNum(line[idx.price]), total = toNum(line[idx.total]);
+    if(isNaN(price) && !isNaN(total) && area) price = total / area;
+    if(isNaN(total) && !isNaN(price) && area) total = price * area;
+    if(isNaN(area) || isNaN(price) || isNaN(total)) continue;
+    var plot = idx.plot !== undefined ? String(line[idx.plot] || '').trim() : '未命名地块';
+    if(plot === '') plot = '未命名地块';
+    if(plotIndex[plot] === undefined){ plotIndex[plot] = plots.length; plots.push(plot); }
+    seq++;
+    rows.push([seq, plotIndex[plot], String(bld).trim(), xh, roomStr, +area.toFixed(2), +inner.toFixed(2), Math.round(price * 100) / 100, Math.round(total)]);
+    if(idx.status !== undefined){
+      var stRaw = String(line[idx.status] == null ? '' : line[idx.status]);
+      if(/已选|已售|已被选|不可售|^否$/.test(stRaw)) statusMap[seq] = 'sold';
+    }
+  }
+  if(!rows.length) throw new Error('没有解析出房源：请检查数值列（建筑面积、单价/总价）是否为空。');
+  return { plots: plots, rows: rows, statusMap: statusMap };
+}
+function applyDataset(ds, note){
+  DATA = { plots: ds.plots, rows: ds.rows, custom: true };
+  store(LS.data, DATA);
+  S.cmp = []; saveCmp();
+  S.marks = {}; saveMarks();
+  S.starOrder = []; saveStarOrder();
+  refreshUnits();
+  if(ds.statusMap){
+    var soldN = 0;
+    Object.keys(ds.statusMap).forEach(function(k){
+      var mk = S.marks[k] || (S.marks[k] = {});
+      mk.status = ds.statusMap[k];
+      soldN++;
+    });
+    saveMarks();
+    if(soldN) note += '，其中 ' + soldN + ' 套标为已选';
+  }
+  fillPlotOptions();
+  resetFilters(false);
+  renderList();
+  $('#importLog').innerHTML = '<p class="ok">✓ ' + note + '：' + UNITS.length + ' 套，' + ds.plots.length + ' 个地块。已保存到本机浏览器。</p>';
+  toast('已导入 ' + UNITS.length + ' 套');
+}
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, '');
+  var rows = [], cur = [], field = '', i = 0, inQ = false;
+  while(i < text.length){
+    var ch = text[i];
+    if(inQ){
+      if(ch === '"'){
+        if(text[i+1] === '"'){ field += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      field += ch; i++; continue;
+    }
+    if(ch === '"'){ inQ = true; i++; continue; }
+    if(ch === ','){ cur.push(field); field = ''; i++; continue; }
+    if(ch === '\r'){ i++; continue; }
+    if(ch === '\n'){ cur.push(field); rows.push(cur); cur = []; field = ''; i++; continue; }
+    field += ch; i++;
+  }
+  if(field !== '' || cur.length){ cur.push(field); rows.push(cur); }
+  return rows;
+}
+function handleFile(file){
+  if(!file) return;
+  var log = $('#importLog');
+  log.innerHTML = '<p>正在解析 ' + esc(file.name) + ' …</p>';
+  var isCSV = /\.csv$/i.test(file.name);
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      var aoa;
+      if(isCSV){
+        aoa = parseCSV(String(ev.target.result));
+      } else {
+        if(typeof XLSX === 'undefined'){
+          throw new Error('xlsx 解析库未加载（可能没有联网）。请把表格另存为 CSV 再导入，或联网后刷新页面重试。');
+        }
+        var wb = XLSX.read(new Uint8Array(ev.target.result), { type:'array' });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        aoa = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'' });
+      }
+      var ds = parseAOAtoRows(aoa);
+      applyDataset(ds, file.name);
+    } catch(err){
+      log.innerHTML = '<p class="err">✕ ' + esc(err.message || err) + '</p>';
+    }
+  };
+  reader.onerror = function(){ log.innerHTML = '<p class="err">✕ 读取文件失败，请重试。</p>'; };
+  if(isCSV) reader.readAsText(file, 'utf-8'); else reader.readAsArrayBuffer(file);
+}
+function toCSV(rows){
+  return rows.map(function(r){
+    return r.map(function(c){
+      var s = c == null ? '' : String(c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(',');
+  }).join('\r\n');
+}
+function download(name, text){
+  var blob = new Blob(['\uFEFF' + text], { type:'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportRows(list){
+  var head = ['序号','项目地块','栋号','门牌','房号','房型','建筑面积(㎡)','套内面积(㎡)','公摊面积(㎡)','销售单价(元/㎡)','销售总价(元)','套型','楼层','状态','标星'];
+  var body = list.map(function(u){
+    var m = markOf(u.id);
+    var st = m.status === 'sold' ? '已选' : (m.status === 'excluded' ? '排除' : '可选');
+    return [u.seq, u.plot, u.bld, u.xh + '号' + u.room + '室', u.room, '三房型', u.area, u.inner, u.share, u.price, u.total, u.typeLabel, u.floor, st, m.star ? '是' : ''];
+  });
+  download('选房结果_' + new Date().toISOString().slice(0,10) + '.csv', toCSV([head].concat(body)));
+}
+
+/* ===================== 筛选控件 ===================== */
+function fillPlotOptions(){
+  var sel = $('#fPlot');
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">全部地块</option>' + DATA.plots.map(function(p){
+    return '<option value="' + esc(p) + '">' + esc(p) + '</option>';
+  }).join('');
+  sel.value = DATA.plots.indexOf(cur) >= 0 ? cur : '';
+  fillBldOptions();
+}
+function fillBldOptions(){
+  var plot = $('#fPlot').value;
+  var blds = [];
+  UNITS.forEach(function(u){
+    if(plot && u.plot !== plot) return;
+    if(blds.indexOf(u.bld) < 0) blds.push(u.bld);
+  });
+  blds.sort(function(a,b){ return parseInt(a,10) - parseInt(b,10); });
+  var sel = $('#fBld');
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">全部楼栋</option>' + blds.map(function(b){
+    return '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+  }).join('');
+  sel.value = blds.indexOf(cur) >= 0 ? cur : '';
+}
+function readFilters(){
+  var f = S.filter;
+  f.plot = $('#fPlot').value;
+  f.bld = $('#fBld').value;
+  f.type = $('#fType').value;
+  f.status = $('#fStatus').value;
+  f.fmin = $('#fFmin').value; f.fmax = $('#fFmax').value;
+  f.amin = $('#fAmin').value; f.amax = $('#fAmax').value;
+  f.tmin = $('#fTmin').value; f.tmax = $('#fTmax').value;
+  f.pmin = $('#fPmin').value; f.pmax = $('#fPmax').value;
+}
+function resetFilters(rerender){
+  S.filter = { plot:'', bld:'', type:'', status:'', fmin:'', fmax:'', amin:'', amax:'', tmin:'', tmax:'', pmin:'', pmax:'', q:'' };
+  $('#fPlot').value = ''; fillBldOptions();
+  ['#fBld','#fType','#fStatus','#fFmin','#fFmax','#fAmin','#fAmax','#fTmin','#fTmax','#fPmin','#fPmax'].forEach(function(s){ $(s).value = ''; });
+  $('#q').value = '';
+  $('#searchBox').classList.remove('has-value');
+  $('#btnStarOnly').classList.remove('on');
+  S.limit = 60;
+  if(rerender !== false) renderList();
+}
+
+/* ===================== 事件绑定 ===================== */
+function bind(){
+  // 搜索
+  var q = $('#q');
+  var timer = null;
+  q.addEventListener('input', function(){
+    $('#searchBox').classList.toggle('has-value', !!q.value);
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      S.filter.q = q.value; S.limit = 60; renderList();
+    }, 160);
+  });
+  $('#qClear').addEventListener('click', function(){
+    q.value = ''; S.filter.q = ''; $('#searchBox').classList.remove('has-value'); renderList(); q.focus();
+  });
+
+  // 排序
+  $('#sortSel').addEventListener('change', function(){ S.sort = this.value; S.limit = 60; renderList(); });
+
+  // 筛选
+  $('#fPlot').addEventListener('change', function(){ fillBldOptions(); readFilters(); S.limit = 60; renderList(); });
+  ['#fBld','#fType','#fStatus'].forEach(function(s){
+    $(s).addEventListener('change', function(){ readFilters(); S.limit = 60; renderList(); });
+  });
+  ['#fFmin','#fFmax','#fAmin','#fAmax','#fTmin','#fTmax','#fPmin','#fPmax'].forEach(function(s){
+    var t = null;
+    $(s).addEventListener('input', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){ readFilters(); S.limit = 60; renderList(); }, 220);
+    });
+  });
+  $('#btnReset').addEventListener('click', function(){ resetFilters(true); });
+
+  // 只看标星
+  $('#btnStarOnly').addEventListener('click', function(){
+    var on = this.classList.toggle('on');
+    $('#fStatus').value = on ? 'star' : '';
+    readFilters(); S.limit = 60; renderList();
+  });
+
+  // 意向排序弹层
+  $('#btnStarSort').addEventListener('click', openStarSort);
+  bindStarSort();
+
+  // 筛选面板（移动端）
+  $('#btnFilterToggle').addEventListener('click', function(){
+    var p = $('#filterPanel');
+    var hidden = p.classList.toggle('hide');
+    this.classList.toggle('on', !hidden);
+  });
+
+  // 表格排序表头
+  $$('thead th.sortable').forEach(function(th){
+    th.addEventListener('click', function(){
+      var k = th.getAttribute('data-key');
+      S.sort = (S.sort === k + '-asc') ? k + '-desc' : k + '-asc';
+      $('#sortSel').value = 'default';
+      if(S.sort.indexOf('default') < 0){
+        var opt = $('#sortSel').querySelector('option[value="' + S.sort + '"]');
+        if(opt) $('#sortSel').value = S.sort;
+      }
+      renderList();
+    });
+  });
+
+  // 列表点击（事件委托）
+  function onListClick(e){
+    var actEl = e.target.closest('[data-act]');
+    if(actEl){
+      var act = actEl.getAttribute('data-act');
+      var id = actEl.getAttribute('data-id');
+      e.stopPropagation();
+      if(act === 'star'){ setStar(id); return; }
+      if(act === 'cmp'){ toggleCompare(id); return; }
+      if(act === 'uncmp'){ toggleCompare(id); return; }
+      if(act === 'detail'){ openDetail(id); return; }
+      if(act === 'calc'){ closeModal('detailOverlay'); openCalc(BY_ID[id] ? BY_ID[id].total : null); return; }
+      return;
+    }
+    var row = e.target.closest('tr[data-id], .card[data-id]');
+    if(row){ openDetail(row.getAttribute('data-id')); }
+  }
+  $('#tbody').addEventListener('click', onListClick);
+  $('#cards').addEventListener('click', onListClick);
+
+  // 视图切换
+  $$('#viewSwitch button').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.view = b.getAttribute('data-view');
+      store('xf_view_v1', S.view);
+      renderList();
+    });
+  });
+  // 矩阵格子点击 → 详情
+  $('#matrixView').addEventListener('click', function(e){
+    var cell = e.target.closest('td.mx-cell[data-id]');
+    if(cell) openDetail(cell.getAttribute('data-id'));
+  });
+
+  // 明细里的状态切换
+  $('#detailBody').addEventListener('click', function(e){
+    var seg = e.target.closest('.status-seg button');
+    if(seg){
+      var wrap = seg.closest('.status-seg');
+      setStatus(wrap.getAttribute('data-id'), seg.getAttribute('data-st'));
+      return;
+    }
+    var actEl = e.target.closest('[data-act]');
+    if(!actEl) return;
+    var act = actEl.getAttribute('data-act');
+    var id = actEl.getAttribute('data-id');
+    if(act === 'star'){ setStar(id); }
+    if(act === 'cmp'){ toggleCompare(id); }
+    if(act === 'calc'){ closeModal('detailOverlay'); openCalc(BY_ID[id] ? BY_ID[id].total : null); }
+  });
+
+  // 加载更多
+  $('#btnMore').addEventListener('click', function(){ S.limit += 60; renderList(); });
+
+  // 对比浮条
+  $('#cmpOpen').addEventListener('click', openCompare);
+  $('#cmpClear').addEventListener('click', function(){ S.cmp = []; saveCmp(); renderCmpBar(); renderList(); });
+  $('#btnCompare').addEventListener('click', openCompare);
+  $('#cmpChips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act="uncmp"]');
+    if(b) toggleCompare(b.getAttribute('data-id'));
+  });
+
+  // 测算
+  $('#btnCalc').addEventListener('click', function(){ openCalc(null); });
+  ['#cTotal','#cDown','#cGjj','#cGjjRate','#cGjjYears','#cComRate','#cComYears'].forEach(function(s){
+    $(s).addEventListener('input', function(){ runCalc(true); });
+    $(s).addEventListener('change', function(){ runCalc(true); });
+  });
+  $('#cCom').addEventListener('input', function(){ runCalc(false); });
+
+  // 导入
+  $('#btnImport').addEventListener('click', function(){ openModal('importOverlay'); });
+  $('#dropZone').addEventListener('click', function(){ $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function(e){
+    if(e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  ['dragenter','dragover'].forEach(function(ev){
+    $('#dropZone').addEventListener(ev, function(e){ e.preventDefault(); this.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    $('#dropZone').addEventListener(ev, function(e){ e.preventDefault(); this.classList.remove('over'); });
+  });
+  $('#dropZone').addEventListener('drop', function(e){
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  $('#btnTemplate').addEventListener('click', function(){
+    var head = ['序号','项目地块','栋号','房屋坐落','房型','建筑面积(㎡)','套内面积(㎡)','公摊面积(㎡)','销售单价(元/㎡)','销售总价(元)','状态'];
+    var sample = [
+      [1,'A08地块（明瑟居）','2号楼','孚莲二里378号201室','三房型',70.56,52.52,18.04,5221.06,368398,'可选'],
+      [2,'A08地块（明瑟居）','2号楼','孚莲二里378号202室','三房型',70.56,52.52,18.04,4696,331350,'已选']
+    ];
+    download('房源清单模板.csv', toCSV([head].concat(sample)));
+  });
+  $('#btnResetData').addEventListener('click', function(){
+    store(LS.data, null);
+    try{ localStorage.removeItem(LS.data); }catch(err){}
+    DATA = { plots: SEED.plots.slice(), rows: SEED.rows.slice(), custom:false };
+    S.cmp = []; saveCmp();
+    refreshUnits(); fillPlotOptions(); resetFilters(false); renderList();
+    $('#importLog').innerHTML = '<p class="ok">✓ 已恢复附件自带的内置数据。</p>';
+    toast('已恢复内置数据');
+  });
+  $('#btnExportAll').addEventListener('click', function(){ exportRows(UNITS); toast('已导出全部 ' + UNITS.length + ' 套'); });
+  $('#btnExport').addEventListener('click', function(){
+    var list = visibleUnits();
+    if(!list.length){ toast('当前没有可导出的房源'); return; }
+    exportRows(list);
+    toast('已导出当前 ' + list.length + ' 套');
+  });
+}
+
+/* ===== 销控表已售同步（2026-12 现场销控表照片识别） ===== */
+// 已售序号：销控表上标记「已售」的房源，等于页面中的序号 seq。共 281 套。
+var SOLD_SEQ = [
+  2, 5, 13, 17, 21, 25, 29, 33, 34, 37, 41, 42, 44, 45, 46, 48, 49, 50, 52, 53,
+  54, 56, 57, 58, 59, 60, 61, 62, 65, 66, 68, 69, 72, 73, 76, 77, 81, 84, 85, 88,
+  89, 93, 96, 97, 100, 101, 103, 105, 109, 117, 136, 140, 144, 145, 148, 149, 152, 153, 156, 157,
+  160, 161, 164, 165, 166, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 183,
+  184, 185, 186, 188, 189, 192, 193, 196, 197, 198, 200, 201, 204, 205, 208, 209, 212, 213, 215, 216,
+  220, 221, 224, 228, 229, 233, 252, 253, 259, 263, 269, 273, 275, 279, 281, 283, 285, 287, 293, 294,
+  299, 301, 303, 311, 312, 315, 316, 317, 318, 319, 321, 322, 323, 327, 328, 335, 336, 337, 339, 340,
+  341, 347, 352, 353, 354, 355, 359, 364, 385, 389, 390, 393, 397, 401, 405, 409, 417, 420, 421, 425,
+  429, 433, 437, 441, 445, 448, 449, 453, 457, 461, 465, 469, 472, 480, 485, 512, 513, 516, 520, 521,
+  524, 528, 530, 532, 533, 536, 537, 540, 541, 544, 545, 546, 548, 549, 550, 552, 553, 556, 560, 562,
+  564, 565, 568, 576, 580, 593, 600, 629, 637, 641, 649, 653, 656, 657, 660, 661, 665, 669, 673, 677,
+  693, 737, 741, 745, 753, 757, 758, 760, 765, 768, 769, 770, 772, 776, 781, 782, 784, 785, 789, 792,
+  793, 797, 805, 809, 813, 817, 821, 823, 825, 829, 873, 877, 882, 889, 895, 907, 912, 913, 915, 918,
+  935, 955, 960, 971, 1009, 1015, 1021, 1027, 1032, 1033, 1045, 1051, 1057, 1058, 1063, 1064, 1069, 1075, 1081, 1087,
+  1093
+];
+var SOLD_SYNC_KEY = 'xf_sold_sync_v1';
+var SOLD_SYNC_VER = 20261215;
+function applySoldSync(){
+  var applied = store(SOLD_SYNC_KEY);
+  if(applied === SOLD_SYNC_VER) return;   // 已同步过，保留用户此后的手动调整
+  var n = 0;
+  for(var i=0;i<SOLD_SEQ.length;i++){
+    var id = String(SOLD_SEQ[i]);
+    var m = S.marks[id] || (S.marks[id] = {});
+    m.status = 'sold';
+    n++;
+  }
+  store(SOLD_SYNC_KEY, SOLD_SYNC_VER);
+  saveMarks();
+  console.log('销控表已售同步：' + n + ' 套标记为已选');
+}
+
+/* ===================== 初始化 ===================== */
+function init(){
+  applySoldSync();
+  initYears();
+  refreshUnits();
+  fillPlotOptions();
+  var cmp = store(LS.cmp) || [];
+  S.cmp = cmp.filter(function(id){ return !!BY_ID[id]; }).slice(0, MAX_CMP);
+  // 意向顺序：剔除已失效 id，补入已标星但缺序的房源
+  S.starOrder = (S.starOrder || []).map(String).filter(function(id){ return !!BY_ID[id]; });
+  Object.keys(S.marks).forEach(function(id){
+    if(S.marks[id] && S.marks[id].star && BY_ID[id] && S.starOrder.indexOf(id) < 0) S.starOrder.push(id);
+  });
+  saveStarOrder();
+  bind();
+  // 桌面端默认收起筛选？保持展开
+  if(window.innerWidth <= 860){
+    // 首屏不占空间，收起筛选面板
+    // 保留展开，方便直接看到条件
+  }
+  renderList();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
